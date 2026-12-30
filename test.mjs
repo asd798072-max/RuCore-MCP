@@ -73,13 +73,13 @@ await closed;
 r = await c.callTool({ name: "get_scene", arguments: {} });
 assert.ok(r.isError && r.content[0].text.includes("lost its connection"), r.content[0].text);
 
-// On a phone, RuForma Studio drops out while the AI's app is in front. A request made then waits for it to come back.
+// On a phone, RuVoai drops out while the AI's app is in front. A request made then waits for it to come back.
 const late = c.callTool({ name: "get_scene", arguments: {} });
 await new Promise((ok) => setTimeout(ok, 1500));
 await app(key, (q, w) => w.send(JSON.stringify({ id: q.id, ok: true, text: "back" })));
 assert.equal((await late).content[0].text, "back");
 
 await assert.rejects(c.callTool({ name: "format_disk", arguments: {} }));
-for (const [path, init, want] of [["/mcp/short", { method: "POST" }, 404], ["/app", {}, 404], [`/mcp/${key}`, {}, 405], [`/mcp/${key}`, { method: "POST", body: "{" }, 400], ["/", {}, 200]]) assert.equal((await fetch(base + path, init)).status, want, path);
+for (const [path, init, want] of [["/mcp/short", { method: "POST" }, 404], ["/app", {}, 404], [`/mcp/${key}`, {}, 405], [`/mcp/${key}`, { method: "POST", body: "{" }, 400], ["/health", {}, 200]]) assert.equal((await fetch(base + path, init)).status, want, path);
 console.log("All MCP checks passed");
 process.exit(0);
