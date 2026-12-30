@@ -15,7 +15,7 @@ The MCP tool catalog includes scene inspection, modeling/build operations, scrip
 
 ## Deploy
 
-This Worker requires the `ROOMS` Durable Object binding and the SQLite migration declared in `wrangler.toml`. The GitHub workflow runs type checks and relay tests on every main update. Deployment runs only when the repository has `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` Actions secrets configured.
+This Worker requires the `ROOMS` Durable Object binding and the SQLite migration declared in `wrangler.toml`. CircleCI runs TypeScript checks and MCP relay protocol tests on every main update. It deploys only this Worker when `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are configured as CircleCI project environment variables.
 
 ```sh
 npm install
