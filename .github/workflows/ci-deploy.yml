@@ -56,9 +56,9 @@ jobs:
         run: |
           set -euo pipefail
           curl --fail --silent --show-error https://rucore-mcp.asd798072.workers.dev/health | tee /tmp/rucore-health.json
-          node -e "const x=require('/tmp/rucore-health.json'); if(!x.ok || x.server!=='rucore-mcp') process.exit(1)"
-          status=$(curl --silent --output /tmp/rucore-unauthorized.json --write-out '%{http_code}' -X POST https://rucore-mcp.asd798072.workers.dev/mcp -H 'content-type: application/json' --data '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}')
-          test "$status" = "401"
+          node -e "const x=require('/tmp/rucore-health.json'); if(x.service!=='RuCore-MCP' || x.version!==1) process.exit(1)"
+          status=$(curl --silent --output /tmp/rucore-invalid-key.txt --write-out '%{http_code}' https://rucore-mcp.asd798072.workers.dev/mcp/not-a-valid-key)
+          test "$status" = "404"
 
   deploy:
     name: Deploy RuCore-MCP Worker
