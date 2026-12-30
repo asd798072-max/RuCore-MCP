@@ -11,7 +11,11 @@ const connect = async (k) => { const c = new Client({ name: "test", version: "1"
 const app = (k, onAsk) => new Promise((ok, no) => { const w = new WebSocket(`${base.replace("http", "ws")}/app`, { headers: { Authorization: `Bearer ${k}` } }); w.on("open", () => ok(w)); w.on("error", no); w.on("message", (m) => { if (String(m) !== "pong") onAsk(JSON.parse(m), w); }); });
 
 const c = await connect(key);
-assert.deepEqual((await c.listTools()).tools.map((t) => t.name), ["send_to_imo", "scenes", "get_scene", "python", "how_to", "proportions", "blueprint", "sculpt", "rig", "texture", "animate", "uv", "act", "motion", "effect", "lighting", "build", "screenshot", "look_around", "script", "check_model", "roblox_car", "find_sounds", "sound", "record_video", "add_reference", "see_reference", "library", "undo", "redo"]);
+const listed = (await c.listTools()).tools;
+const toolNames = listed.map((t) => t.name);
+assert.ok(toolNames.length >= 300, `expected 300+ executable tools, got ${toolNames.length}`);
+assert.equal(new Set(toolNames).size, toolNames.length, "tool names must be unique");
+for (const name of ["get_scene","python","sculpt_brush","snap_settings","capture_3d_views","create_garment","repair_mesh","blender_mesh_bevel","blender_bmesh_bevel","blender_real_loft","blender_math_vector_add"]) assert.ok(toolNames.includes(name), name);
 let r = await c.callTool({ name: "how_to", arguments: { topic: "vehicle" } });
 assert.ok(!r.isError && r.content[0].text.includes("wheelbase"));
 assert.ok((await c.callTool({ name: "how_to", arguments: { topic: "nope" } })).isError);
@@ -38,6 +42,22 @@ for (const [name, args] of [
   r = await c.callTool({ name, arguments: args });
   assert.equal(r.content[0].text, name + ":" + JSON.stringify(args));
 }
+r = await c.callTool({ name: "blender_mesh_bevel", arguments: { arguments: { offset: 0.02, segments: 3 }, look: false } });
+assert.ok(r.content[0].text.startsWith("python:") && r.content[0].text.includes("bpy.ops.mesh.bevel"));
+r = await c.callTool({ name: "blender_bmesh_bevel", arguments: { arguments: { offset: 0.01 }, look: false } });
+assert.ok(r.content[0].text.startsWith("python:") && r.content[0].text.includes("bmesh.ops.bevel"));
+r = await c.callTool({ name: "blender_math_vector_add", arguments: { arguments: { a: [1,2,3], b: [4,5,6] } } });
+assert.ok(r.content[0].text.startsWith("python:") && r.content[0].text.includes("Vector"));
+r = await c.callTool({ name: "capture_3d_views", arguments: {} });
+assert.ok(r.content[0].text.startsWith("look_around:") && r.content[0].text.includes("front right") && r.content[0].text.includes("back left"));
+r = await c.callTool({ name: "create_garment", arguments: { kind: "shirt", height: 1.4, width: 0.8, depth: 0.35, color: "#667788" } });
+assert.ok(r.content[0].text.startsWith("python:") && r.content[0].text.includes("real.sheet"));
+r = await c.callTool({ name: "repair_mesh", arguments: {} });
+assert.ok(r.content[0].text.startsWith("python:") && r.content[0].text.includes("remove_doubles"));
+r = await c.callTool({ name: "snap_settings", arguments: { enabled: true, vertices: true, step: 0.1 } });
+assert.equal(r.content[0].text, 'snap_settings:{"enabled":true,"vertices":true,"step":0.1}');
+r = await c.callTool({ name: "sculpt_brush", arguments: { brush: "Draw", points: [[0,0,0]], radius: 0.2, strength: 0.5 } });
+assert.ok(r.content[0].text.startsWith("sculpt_brush:"));
 r = await c.callTool({ name: "screenshot", arguments: {} });
 assert.equal(r.content[0].type, "image");
 await Promise.all(Array.from({ length: 20 }, async (_, i) => assert.equal((await c.callTool({ name: "get_scene", arguments: { i } })).content[0].text, `get_scene:{"i":${i}}`)));
