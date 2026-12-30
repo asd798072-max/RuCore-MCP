@@ -15,7 +15,7 @@ The MCP tool catalog includes scene inspection, modeling/build operations, scrip
 
 ## Deploy
 
-This Worker requires the `ROOMS` Durable Object binding and the SQLite migration declared in `wrangler.toml`.
+This Worker requires the `ROOMS` Durable Object binding and the SQLite migration declared in `wrangler.toml`. The GitHub workflow runs type checks and relay tests on every main update. Deployment runs only when the repository has `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` Actions secrets configured.
 
 ```sh
 npm install
