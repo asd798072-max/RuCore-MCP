@@ -1,46 +1,35 @@
 # RuCore-MCP
 
-An independent, authenticated MCP server for the RuCore toolchain.
+**The independent MCP gateway for RuVoai.** This repository replaces the former RuForma-hosted MCP endpoint as the default AI connection for RuVoai.
 
-## Status
+## How it works
 
-Initial foundation. The remote Worker provides stateless MCP over HTTPS using JSON-RPC 2.0 and Streamable HTTP-style POST requests. It does **not** directly access Android files or control a local 3D engine. Those capabilities require a separately installed Android bridge that connects outward to this server.
+- MCP clients connect to `/mcp/<private-key>`.
+- RuVoai opens an outbound WebSocket to `/app` using the matching key.
+- A Cloudflare Durable Object securely pairs both connections and relays tool calls.
+- The app executes scene operations in its own Rust engine. The Worker never receives direct filesystem or arbitrary shell access.
 
-## Current tools
+## Included capabilities
 
-- `rucore_server_info` — server capabilities and integration status.
-- `rucore_vector_math` — validated vector operations (add, subtract, dot, cross, normalize, length).
-- `rucore_geometry_box` — generate a validated box geometry descriptor.
-- `rucore_scene_validate` — validate a JSON scene manifest and report structural issues.
-- `rucore_bridge_status` — report whether a local bridge is configured (not a device discovery mechanism).
+The MCP tool catalog includes scene inspection, modeling/build operations, scripting, geometry, sculpting, rigging, materials and textures, animation, lighting, screenshots, camera navigation, undo/redo, references, sound and project helpers. RuVoai validates and executes operations locally.
 
 ## Deploy
 
-Deploy `src/worker.js` as a **new** Cloudflare Worker named `rucore-mcp`. Set the Worker secret `RUCORE_API_KEY` before exposing the endpoint. Never commit the key.
+This Worker requires the `ROOMS` Durable Object binding and the SQLite migration declared in `wrangler.toml`.
 
-Requests must include:
-
-```http
-Authorization: Bearer <RUCORE_API_KEY>
-Content-Type: application/json
-Accept: application/json, text/event-stream
+```sh
+npm install
+npm run check
+npm test
+npx wrangler deploy
 ```
 
-The server supports `initialize`, `notifications/initialized`, `ping`, `tools/list`, and `tools/call`.
+## Connect
 
-## Security
+RuVoai defaults to `rucore-mcp.asd798072.workers.dev`. Open **Connect AI**, create a private link, add that link to the MCP client, then approve the connection inside RuVoai.
 
-- All MCP routes require a bearer key.
-- No wildcard CORS.
-- Input sizes and numeric values are bounded.
-- No arbitrary code execution, filesystem access, shell, or remote URL fetching.
-- Rotate the key if it is exposed.
+Treat the private link as a password. Use **New link** to revoke the previous link. Do not commit private links or keys.
 
-## Roadmap
+## Important
 
-1. Add an authenticated Android bridge with explicit pairing.
-2. Add engine-specific adapters and real project-file operations through that bridge.
-3. Add tests for protocol compatibility, validation, and bridge authorization.
-4. Add CI and deployment automation.
-
-Do not describe bridge-dependent features as available until the Android component exists and passes end-to-end tests.
+The Android app is the engine authority. The Worker only relays approved MCP requests; it does not independently modify local files or execute arbitrary code.
