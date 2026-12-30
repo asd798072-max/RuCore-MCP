@@ -144,14 +144,13 @@ Use the sculpt op for the body, not python: one sculpt of 40 to 90 shapes at det
 4. Colors with Paint shapes, then fur, scales or bumps.
 5. Large folds before small wrinkles. Wings: arm bones, long fingers, and a thin sheet between them that sags.
 6. Give it bones with rig, named for what they are, and use act for walking, running and breathing. Look at it from the side at several times.`,
-  weapon: `Props, tools and machines
-Think about how it was made: milled blocks have small even bevels, cast parts are rounded with parting lines, sheet metal is thin with folded edges and pressed ribs, wood shows grain and worn corners, plastic has seams and screws.
-1. Build it from the parts it can be taken apart into, each with its own material. Leave 1 to 2 mm gaps between them.
-2. Bevel every hard edge. Vary it: 0.5 mm on steel, 3 mm on castings.
-3. Three sizes of detail: the silhouette, then parts a hand could grab, then screws, knurling, labels, vents and wear. Leave calm areas between busy ones.
-4. Grips fit a hand: 3 to 4 cm thick, 10 to 12 cm long.
-5. Blades are lofts with a real edge, a fuller and a tang; gears need teeth that mesh; hoses and cables sag and end in fittings with clamps.
-6. Use real.lathe for anything turned, real.plate with holes for brackets, real.around for bolt circles.`,
+  hard_surface: `Everyday hard-surface objects: appliances, furniture hardware, electronics enclosures, tools for ordinary household or workshop use, fixtures and decorative objects.
+1. Start with measured proportions and a clean silhouette. Separate the main shell, covers, moving panels, handles, feet and fasteners into logical parts.
+2. Build the shell from lofted sections or a carefully controlled mesh. Keep wall thickness consistent and add small, intentional bevels to exposed edges.
+3. Use real openings, recesses, seams and fitted panels rather than dark painted lines. Check that doors, lids and removable covers have enough clearance to move.
+4. Give each material a physically sensible response: metal is metallic, rubber is rough, glass is clear, and fabric uses a softer surface.
+5. Add secondary details only after the main forms align: vents, labels, hinges, screws, cable routing and surface texture. Avoid clutter and keep scale consistent.
+6. Inspect the object from all eight sides, run check_model, repair loose vertices and flipped normals, then inspect the final material under neutral lighting.`,
   furniture: `Furniture and interiors
 Seat 0.45 high, table 0.75, worktop 0.9, wardrobe 2.0 to 2.3, bed 0.5, sofa 0.85 deep.
 1. Wood: separate boards with 1 mm gaps, 2 to 3 mm bevels, legs that taper, rails and joints under the top, grain along each board.
