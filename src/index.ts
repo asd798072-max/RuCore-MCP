@@ -91,7 +91,79 @@ export class Room extends DurableObject<Env> {
         else if (name === "capture_3d_views") r = await this.ask("look_around", { ...args, views: ["front","back","right","left","front right","front left","back right","back left"] }, from);
         else if (name === "create_garment") {
           const raw = JSON.stringify(args);
-          const code = `import json, math, real\n_a=json.loads(${JSON.stringify(raw)})\n_kind=_a.get("kind","shirt")\n_name=_a.get("name") or _kind.title()\n_h=max(0.2,float(_a["height"]))\n_w=max(0.1,float(_a["width"]))\n_d=max(0.05,float(_a["depth"]))\n_f=max(0.0,min(0.04,float(_a.get("folds",0.012))))\n_th=max(0.001,min(0.03,float(_a.get("thickness",0.006))))\n_fit=_a.get("fit","regular")\n_factor={"loose":1.12,"regular":1.0,"fitted":0.9}.get(_fit,1.0)\n_mat=real.mat(_a.get("color","#59616d"),0.0,{"silk":0.28,"leather":0.42,"denim":0.78,"cotton":0.82,"wool":0.9,"synthetic":0.48}.get(_a.get("fabric","cotton"),0.82))\ndef _shell(n,cx,z0,z1,w0,w1,depth,phase=0.0):\n def _p(u,v):\n  a=2*math.pi*u\n  w=(w0*(1-v)+w1*v)*0.5*_factor\n  ripple=_f*(math.sin(2*math.pi*(u*7+phase))+0.45*math.sin(2*math.pi*(u*13-v*3)))\n  return (cx+(w+ripple)*math.cos(a),(depth*0.5+ripple*0.25)*math.sin(a),z0+(z1-z0)*v+_f*math.sin(2*math.pi*(u*5+v*2))*v)\n return real.sheet(n,_p,across=56,along=28,thickness=_th,material=_mat,smooth=55)\n_out=[]\nif _kind in ("shirt","jacket","hoodie"):\n _body=_shell(_name+" Body",0.0,_h*0.12,_h*0.88,_w*0.94,_w*0.78,_d)\n _out.append(_body)\n for _side in (-1,1):\n  _out.append(real.sweep(_name+(" Left" if _side<0 else " Right")+" Sleeve",[( _side*_w*0.34,0,_h*0.82),(_side*_w*0.48,0,_h*0.78),(_side*_w*0.59,0,_h*0.59)],profile=max(0.025,_w*0.105),material=_mat,sides=20,smooth=50))\n if _kind=="hoodie":\n  _out.append(real.sweep(_name+" Hood",[(0,_d*0.28,_h*0.83),(0,_d*0.43,_h*1.02),(0,_d*0.22,_h*1.08)],profile=max(0.025,_w*0.16),material=_mat,sides=24,smooth=45))\nelif _kind=="skirt":\n _out.append(_shell(_name+" Skirt",0.0,_h*0.08,_h*0.92,_w*1.25,_w*0.62,_d*0.8))\nelif _kind=="pants":\n for _side in (-1,1):\n  _out.append(_shell(_name+(" Left Leg" if _side<0 else " Right Leg"),_side*_w*0.22,0.0,_h*0.62,_w*0.31,_w*0.34,_d*0.48,_side*0.2))\n _out.append(_shell(_name+" Waist",0.0,_h*0.56,_h*0.66,_w*0.9,_w*0.9,_d*0.55))\nprint("Created garment parts: "+", ".join(o.name for o in _out))`;
+          const code = `import json, math, real
+_a=json.loads(${JSON.stringify(raw)})
+_kind=_a.get("kind","shirt")
+_name=_a.get("name") or _kind.title()
+_h=max(0.2,float(_a["height"]))
+_w=max(0.1,float(_a["width"]))
+_d=max(0.05,float(_a["depth"]))
+_f=max(0.0,min(0.04,float(_a.get("folds",0.012))))
+_th=max(0.001,min(0.03,float(_a.get("thickness",0.006))))
+_fit=_a.get("fit","regular")
+_factor={"loose":1.12,"regular":1.0,"fitted":0.9}.get(_fit,1.0)
+_details=_a.get("details",True)
+_sleeve=_a.get("sleeve_length","long")
+_collar=_a.get("collar","hood" if _kind=="hoodie" else "crew")
+_closure=_a.get("closure","buttons" if _kind=="shirt" else "none")
+_pockets=_a.get("pockets","two" if _kind in ("jacket","hoodie") else "none")
+_pleats=max(0,min(16,int(_a.get("pleats",6))))
+_mat=real.mat(_a.get("color","#59616d"),0.0,{"silk":0.28,"leather":0.42,"denim":0.78,"cotton":0.82,"wool":0.9,"synthetic":0.48}.get(_a.get("fabric","cotton"),0.82))
+def _shell(n,cx,z0,z1,w0,w1,depth,phase=0.0,pleat=0):
+ def _p(u,v):
+  a=2*math.pi*u
+  w=(w0*(1-v)+w1*v)*0.5*_factor
+  ripple=_f*(math.sin(2*math.pi*(u*7+phase))+0.45*math.sin(2*math.pi*(u*13-v*3)))
+  if pleat: ripple+=_w*0.018*math.cos(2*math.pi*u*pleat)*(1-v*0.25)
+  return (cx+(w+ripple)*math.cos(a),(depth*0.5+ripple*0.25)*math.sin(a),z0+(z1-z0)*v+_f*math.sin(2*math.pi*(u*5+v*2))*v)
+ return real.sheet(n,_p,across=64,along=32,thickness=_th,material=_mat,smooth=55)
+def _patch(n,cx,z,w,h,y):
+ def _p(u,v):
+  x=(u-0.5)*w
+  zz=(v-0.5)*h
+  edge=0.012*min(w,h)*math.sin(math.pi*u)*math.sin(math.pi*v)
+  return (cx+x,y-edge,z+zz)
+ return real.sheet(n,_p,across=12,along=12,thickness=_th*1.4,material=_mat,smooth=35)
+def _line(n,pts,r):
+ return real.sweep(n,pts,profile=max(0.004,r),material=_mat,sides=12,smooth=40)
+_out=[]
+if _kind in ("shirt","jacket","hoodie"):
+ _out.append(_shell(_name+" Body",0.0,_h*0.12,_h*0.88,_w*0.94,_w*0.78,_d))
+ if _sleeve!="sleeveless":
+  for _side in (-1,1):
+   _end=_h*(0.58 if _sleeve=="short" else 0.42)
+   _out.append(real.sweep(_name+(" Left" if _side<0 else " Right")+" Sleeve",[(_side*_w*0.34,0,_h*0.82),(_side*_w*0.47,0,_h*0.78),(_side*_w*0.57,0,(_h*0.82+_end)*0.5),(_side*_w*0.60,0,_end)],profile=max(0.025,_w*(0.105 if _sleeve=="long" else 0.12)),material=_mat,sides=24,smooth=50))
+ if _details:
+  if _collar in ("crew","stand"):
+   _out.append(_line(_name+" Collar",[(-_w*0.19,-_d*0.49,_h*0.85),(-_w*0.12,-_d*0.53,_h*0.91),(0,-_d*0.55,_h*0.92),(_w*0.12,-_d*0.53,_h*0.91),(_w*0.19,-_d*0.49,_h*0.85)],_w*(0.025 if _collar=="crew" else 0.04)))
+  if _collar=="hood" or _kind=="hoodie":
+   _out.append(real.sweep(_name+" Hood",[(0,_d*0.28,_h*0.83),(0,_d*0.43,_h*1.02),(0,_d*0.22,_h*1.08)],profile=max(0.025,_w*0.16),material=_mat,sides=24,smooth=45))
+  if _closure in ("buttons","zipper") and _kind in ("shirt","jacket"):
+   _out.append(_line(_name+(" Button Placket" if _closure=="buttons" else " Zipper Track"),[(0,-_d*0.51,_h*0.18),(0,-_d*0.53,_h*0.84)],_w*0.012))
+   if _closure=="buttons":
+    for _i in range(5):
+     _z=_h*(0.25+_i*0.115)
+     _out.append(_line(_name+" Button "+str(_i+1),[(0,-_d*0.55,_z),(0.0001,-_d*0.555,_z+0.0001)],max(0.006,_w*0.012)))
+  if _pockets!="none":
+   for _side in ([-1,1] if _pockets=="two" else [1]):
+    _out.append(_patch(_name+(" Left" if _side<0 else " Right")+" Pocket",_side*_w*0.24,_h*0.48,_w*0.22,_h*0.16,-_d*0.535))
+  if _sleeve=="long":
+   for _side in (-1,1):
+    _out.append(_line(_name+(" Left" if _side<0 else " Right")+" Cuff",[(_side*_w*0.57,0,_h*0.43),(_side*_w*0.61,0,_h*0.42)],_w*0.035))
+  _out.append(_line(_name+" Bottom Hem",[(-_w*0.42,-_d*0.49,_h*0.14),(0,-_d*0.51,_h*0.13),(_w*0.42,-_d*0.49,_h*0.14)],_w*0.012))
+elif _kind=="skirt":
+ _out.append(_shell(_name+" Skirt",0.0,_h*0.08,_h*0.92,_w*1.25,_w*0.62,_d*0.8,pleat=_pleats))
+ if _details:
+  _out.append(_shell(_name+" Waistband",0.0,_h*0.88,_h*0.96,_w*0.64,_w*0.64,_d*0.82))
+elif _kind=="pants":
+ for _side in (-1,1):
+  _out.append(_shell(_name+(" Left Leg" if _side<0 else " Right Leg"),_side*_w*0.22,0.0,_h*0.62,_w*0.31,_w*0.34,_d*0.48,_side*0.2))
+ _out.append(_shell(_name+" Waist",0.0,_h*0.56,_h*0.66,_w*0.9,_w*0.9,_d*0.55))
+ if _details and _pockets!="none":
+  for _side in ([-1,1] if _pockets=="two" else [1]):
+   _out.append(_patch(_name+(" Left" if _side<0 else " Right")+" Pocket",_side*_w*0.22,_h*0.49,_w*0.17,_h*0.12,-_d*0.29))
+print("Created garment geometry: "+", ".join(o.name for o in _out))
+print("Editable procedural shell and detail parts; fit and intersections still need checking against the target character.")`;
           r = await this.ask("python", { code, look: true }, from);
         }
         else if (name === "repair_mesh") {
