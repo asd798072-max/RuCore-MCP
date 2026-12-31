@@ -79,6 +79,20 @@ Use sculpting to establish form and anatomy, not to hide weak topology or propor
 6. Unwrap UVs with seams hidden in natural boundaries. Keep texel density consistent across adjacent parts; avoid stretching around eyes, lips, fingers and curved surfaces.
 7. Test subdivision at the intended level. Look for pinching, poles at high-curvature corners, uneven highlights and silhouette shrinkage.
 8. For rigged characters, test extreme but plausible poses before adding final materials. Fix deformation topology at the joint rather than hiding it with clothing.`,
+  rendering: `Material look-development and final rendering
+1. Set base color first, then metallic, roughness, emission and opacity. Metallic is 0 to 1 and should be reserved for actual conductive metal; use roughness to control highlight width.
+2. Use the texture tool for layered procedural surfaces and set repeat from real-world dimensions. Keep texture layers restrained and check them at both close and normal viewing distances.
+3. Unwrap with Smart, Box or Round UVs, then inspect a checker pattern for stretching before approving a texture.
+4. Build a lighting rig with a soft key, fill and rim using Point or Spot lights. Set time_of_day and sun for the environment, and enable shadows only when they improve readability.
+5. Judge materials under neutral light before adding dramatic lighting. Check transparent surfaces, emissive accents and reflections from front, side and three-quarter views.
+6. Render a short preview, inspect highlights, aliasing, texture scale and silhouette, then adjust one variable at a time. The current renderer exposes metallic, roughness, emission, opacity, procedural textures, environment lighting and shadows; do not promise unavailable subsurface or path-traced features.`,
+  physics: `Physics, motion tests and automated quality checks
+1. For a drivable vehicle, build the chassis and wheel assemblies first, then use the car operation to configure spring and shock response, travel, grip, steering and drive layout.
+2. Use drive to run a repeatable test course. Test bumps, jumps, slalom and circles; inspect wheel travel, body roll, ground clearance and whether tires intersect the body.
+3. Use follow with coast for path motion that gains speed downhill and loses it uphill. Use motion and animation for controlled object motion when a full physical simulation is not required.
+4. Particle effects support gravity per layer, so use it for falling embers, drifting smoke and other visual effects. Keep particle counts and layer rates within the tool limits.
+5. Run check_model after geometry changes. Review floating parts, intersections, holes, normals and other reported mesh issues; repair only after inspecting the suggested object and making a backup.
+6. Treat these as the currently supported physics-related workflows: vehicle suspension/test driving, path motion and particle gravity. RuVoai does not currently expose a general-purpose rigid-body collision solver or cloth simulation, so do not claim those capabilities.`,
   materials: `Realistic material and skin look development
 1. Match material response before adding texture. Use roughness to control highlight width, metallic only for actual metals, and restrained specular response for skin and fabric.
 2. Skin needs broad low-frequency color variation, subtle roughness breakup and very fine pore detail. Avoid uniform high-contrast noise, which makes skin look damaged or synthetic.
