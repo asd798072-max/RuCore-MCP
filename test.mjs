@@ -13,12 +13,17 @@ const app = (k, onAsk) => new Promise((ok, no) => { const w = new WebSocket(`${b
 const c = await connect(key);
 const listed = (await c.listTools()).tools;
 const toolNames = listed.map((t) => t.name);
+const buildSchema = listed.find((t) => t.name === "build").inputSchema;
+assert.ok(buildSchema.properties.steps.items.properties.op.enum.includes("weight_paint"));
+assert.ok(buildSchema.properties.steps.items.properties.op.enum.includes("keyframe"));
+assert.ok(buildSchema.properties.steps.items.properties.bone);
 assert.ok(toolNames.length >= 300, `expected 300+ executable tools, got ${toolNames.length}`);
 assert.equal(new Set(toolNames).size, toolNames.length, "tool names must be unique");
 for (const name of ["get_scene","python","sculpt_brush","snap_settings","capture_3d_views","create_garment","repair_mesh","blender_mesh_bevel","blender_bmesh_bevel","blender_real_loft","blender_math_vector_add"]) assert.ok(toolNames.includes(name), name);
 let r = await c.callTool({ name: "how_to", arguments: { topic: "vehicle" } });
 assert.ok(!r.isError && r.content[0].text.includes("wheelbase"));
 assert.ok((await c.callTool({ name: "how_to", arguments: { topic: "nope" } })).isError);
+for (const [topic, phrase] of [["rigging", "weight_paint"], ["animation", "keyframe"]]) { r = await c.callTool({ name: "how_to", arguments: { topic } }); assert.ok(!r.isError && r.content[0].text.includes(phrase), topic); }
 r = await c.callTool({ name: "get_scene", arguments: {} });
 assert.ok(r.isError && r.content[0].text.includes("isn't connected"));
 
@@ -29,6 +34,8 @@ r = await c.callTool({ name: "sculpt", arguments: { shapes: [{ form: "Ball", how
 assert.equal(r.content[0].text, 'sculpt:{"shapes":[{"form":"Ball","how":"Add","at":[0,0,1],"size":[2,2,2]}]}');
 r = await c.callTool({ name: "build", arguments: { steps: [{ op: "add" }] } });
 assert.equal(r.content[0].text, 'build:{"steps":[{"op":"add"}]}');
+r = await c.callTool({ name: "build", arguments: { steps: [{ op: "weight_paint", object: "Body", bone: "Arm.L", position: [0, 0, 0], radius: 0.5, amount: 0.6, action: "Add" }, { op: "keyframe", object: "Arm.L", keys: [{ time: 0.5, turn: [0, 30, 0] }] }] } });
+assert.ok(r.content[0].text.includes("weight_paint") && r.content[0].text.includes("keyframe"));
 for (const [name, args] of [
   ["rig", { object: "Character", bones: [{ name: "Root", from: [0, 0, 0], to: [0, 0, 1] }] }],
   ["texture", { object: "Character", preset: "Leather" }],
