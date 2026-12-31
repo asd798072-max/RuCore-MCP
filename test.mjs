@@ -1,4 +1,5 @@
 // Protocol test with a stand-in for the app. Start `npm run dev` first, then `npm test`.
+// Includes a complete Python-modeler request round-trip through the MCP bridge.
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
