@@ -13,6 +13,9 @@ const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const MAX_BODY = 8_000_000;
 // RuVoai answers within 40 seconds, even if only to say it is still busy. Many AIs give up at 60.
 const WAIT = 50_000;
+// Python can use almost all of RuVoai's 60-second interpreter budget.
+// Stay below the Android PythonService hard stop (85s).
+const PYTHON_WAIT = 80_000;
 const MAX_FILE = 25_000_000;
 // A phone may freeze RuVoai while another app is in front, if building in the background is off. Give people time to switch back.
 const BACK = 25_000;
@@ -248,7 +251,7 @@ print("Editable procedural shell and detail parts; fit and intersections still n
     const id = crypto.randomUUID();
     return new Promise((done) => {
       const end = (r: Reply) => { clearTimeout(t); this.waiting.delete(id); done(r); };
-      const t = setTimeout(() => end({ ok: false, text: "RuVoai didn't answer in time. Its window may be minimized or busy. The change may still go through, so check the scene before trying again." }), WAIT);
+      const t = setTimeout(() => end({ ok: false, text: tool === "python" ? "RuVoai's Python modeler did not return before its extended 80-second limit. The script may still be running; check the scene before retrying." : "RuVoai didn't answer in time. Its window may be minimized or busy. The change may still go through, so check the scene before trying again." }), tool === "python" ? PYTHON_WAIT : WAIT);
       this.waiting.set(id, end);
       try {
         // A file goes first, in pieces that each make sense as base64.
