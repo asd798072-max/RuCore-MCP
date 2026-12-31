@@ -61,16 +61,26 @@ Build eyes as a complete anatomical assembly embedded in the head. Never represe
 7. Add a waterline and subtle tear meniscus only if the renderer can show it cleanly. Add lashes as fine tapered curves along the upper lid, sparse on the lower lid. Brows follow the brow bone with grouped hair direction.
 8. Test blinking and gaze by posing lids and eyeballs independently. Check the eye from front, side and three-quarter views; confirm both eyes share a believable focal target.
 9. Keep topology dense only where curvature needs it. Use smooth shading, clean loops around the lid opening and no intersecting eyelid surfaces. Inspect reflections under neutral studio lighting.`,
+  clothing: `Pattern-based 3D clothing workflow
+1. Start from the target character's actual measurements: shoulder width, chest, waist, hip, inseam, arm length and neck circumference. Add ease according to the intended fit; do not guess scale from a generic mannequin.
+2. Build the garment as pattern pieces, not a stack of primitives. Establish front and back panels, sleeves or leg panels, gussets where needed, and a clear opening/closure strategy.
+3. Keep seam allowances and seam placement consistent. Put seams at natural construction lines: shoulders, side seams, inseams, outseams, armholes, crotch and waist.
+4. Shape fabric with broad folds that follow gravity and tension. Keep folds subtle; avoid random ripples, intersections and paper-thin surfaces.
+5. Give hems, cuffs, waistbands, collars, plackets, pockets and drawstrings their own geometry when they need visible thickness or independent editing.
+6. Check the garment in front, side, back and three-quarter views. Inspect armhole clearance, crotch/hip clearance, hem length, collar contact and intersections with the body.
+7. Keep topology even around bends and openings. Add thickness only after the panel silhouette is correct; check normals, boundary edges and self-intersections.
+8. Treat procedural garment generation as a starting mesh. Test on the intended character, adjust dimensions and ease, then rig/weight the garment before expecting it to follow animation. Cloth simulation and automatic body fitting must not be claimed unless those systems are actually available.`,
   sculpt: `Professional sculpt workflow
 Use sculpting to establish form and anatomy, not to hide weak topology or proportions.
 1. Start with a clean, sufficiently subdivided base mesh. Save a duplicate before remeshing or destructive edits. Increase resolution only when the current surface cannot hold the feature you are sculpting.
 2. Work in passes: primary masses, secondary planes and folds, then tertiary pores and fine marks. Do not add microdetail until silhouette and proportions pass inspection.
 3. Use Draw and Clay for primary volume, Inflate for controlled fullness, Crease for deliberate folds, Sharp for narrow definition, Flatten and Scrape for planes, Pinch for tightening forms, Grab for silhouette edits, Smooth for cleanup and Mask to protect regions.
 4. Use symmetry for the initial anatomy and turn it off for natural asymmetry. Keep brush radius proportional to the feature. Use low strength for eyelids, lips, fingers and other small forms.
-5. Protect boundaries and thin features when smoothing. Do not smooth across eyelid rims, nostril openings, lip seams or garment edges. Avoid repeated smoothing that shrinks the whole form.
-6. Inspect silhouette from front, side and three-quarter after each major pass. Use a grazing light to reveal lumps and pinching.
-7. Separate distinct materials and parts when they need independent movement: eyeballs, teeth, tongue, hair shells, clothing and accessories.
-8. Before finishing, inspect non-manifold edges, holes, self-intersections, stretched polygons and uneven density. Retopologize deforming areas before rigging.`,
+5. Keep long strokes continuous and brush radius proportional to the feature. Use overlapping low-strength passes for volume; reserve high strength for deliberate broad edits.
+6. Protect boundaries and thin features when smoothing. Do not smooth across eyelid rims, nostril openings, lip seams or garment edges. Avoid repeated smoothing that shrinks the whole form.
+7. Inspect silhouette from front, side and three-quarter after each major pass. Use a grazing light to reveal lumps and pinching.
+8. Separate distinct materials and parts when they need independent movement: eyeballs, teeth, tongue, hair shells, clothing and accessories.
+9. Before finishing, inspect non-manifold edges, holes, self-intersections, stretched polygons and uneven density. Retopologize deforming areas before rigging. Do not claim dynamic topology or multiresolution sculpting unless the app exposes and tests those systems.`,
   topology: `Production mesh topology and cleanup
 1. Choose topology for the final use: evenly spaced quads for deforming characters, support loops around hard edges, and controlled triangulation only where it cannot distort.
 2. Keep edge flow around eyes, mouth, shoulders, elbows, wrists, hips, knees and fingers. Loops should follow the shape and deformation, not merely create a dense grid.
