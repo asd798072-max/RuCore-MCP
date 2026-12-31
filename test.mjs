@@ -38,7 +38,11 @@ assert.equal(r.content[0].text, 'scenes:{"action":"list"}');
 r = await c.callTool({ name: "sculpt", arguments: { shapes: [{ form: "Ball", how: "Add", at: [0, 0, 1], size: [2, 2, 2] }] } });
 assert.equal(r.content[0].text, 'sculpt:{"shapes":[{"form":"Ball","how":"Add","at":[0,0,1],"size":[2,2,2]}]}');
 r = await c.callTool({ name: "python", arguments: { code: "import bpy\nmesh=bpy.data.meshes.new('MCP Python Smoke')\nmesh.from_pydata([(0,0,0),(1,0,0),(0,1,0)], [], [(0,1,2)])\nobj=bpy.data.objects.new('MCP Python Smoke',mesh)\nbpy.context.collection.objects.link(obj)", look: false } });
-assert.deepEqual(JSON.parse(r.content[0].text.slice("python:".length)), { code: "import bpy\\nmesh=bpy.data.meshes.new('MCP Python Smoke')\\nmesh.from_pydata([(0,0,0),(1,0,0),(0,1,0)], [], [(0,1,2)])\\nobj=bpy.data.objects.new('MCP Python Smoke',mesh)\\nbpy.context.collection.objects.link(obj)", look: false });
+assert.deepEqual(JSON.parse(r.content[0].text.slice("python:".length)), { code: `import bpy
+mesh=bpy.data.meshes.new('MCP Python Smoke')
+mesh.from_pydata([(0,0,0),(1,0,0),(0,1,0)], [], [(0,1,2)])
+obj=bpy.data.objects.new('MCP Python Smoke',mesh)
+bpy.context.collection.objects.link(obj)`, look: false });
 r = await c.callTool({ name: "build", arguments: { steps: [{ op: "add" }] } });
 assert.equal(r.content[0].text, 'build:{"steps":[{"op":"add"}]}');
 r = await c.callTool({ name: "build", arguments: { steps: [{ op: "weight_paint", object: "Body", bone: "Arm.L", position: [0, 0, 0], radius: 0.5, amount: 0.6, action: "Add" }, { op: "keyframe", object: "Arm.L", keys: [{ time: 0.5, turn: [0, 30, 0] }] }] } });
