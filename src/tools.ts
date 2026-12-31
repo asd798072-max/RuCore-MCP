@@ -72,7 +72,7 @@ const step = {
   properties: {
     op: {
       type: "string",
-      enum: ["mesh", "outline", "lathe", "pipe", "add", "text", "edit", "faces", "modifier", "boolean", "duplicate", "delete", "sculpt", "loft", "sweep", "along", "scatter", "texture", "uv", "effect", "rig", "act", "attach", "animate", "motion", "follow", "car", "drive", "light", "lighting"],
+      enum: ["mesh", "outline", "lathe", "pipe", "add", "text", "edit", "faces", "modifier", "boolean", "duplicate", "delete", "sculpt", "loft", "sweep", "along", "scatter", "texture", "uv", "effect", "rig", "weight_paint", "act", "attach", "animate", "keyframe", "motion", "follow", "car", "drive", "light", "lighting"],
       description:
         "mesh: your own vertices and faces, the main way to build. outline: draw a flat outline with points and give it thickness, for walls, blades, panels and logos. " +
         "lathe: spin a profile around the up axis, for vases, wheels, barrels and columns. pipe: a round tube along a path of vertices, for cables, limbs, handles and branches. " +
@@ -83,8 +83,8 @@ const step = {
         "sculpt: the mesh engine. Melts and carves shapes into one smooth skin, for creatures, characters, rocks, trees and anything organic. loft: a smooth body through cross sections, for hulls, cars, wings and limbs. " +
         "sweep: draws the outline in points along a path of vertices, for rails, roads, trims, frames and tracks. along: copies of an object evenly along a path, for sleepers, posts, steps and fences. " +
         "scatter: copies of an object all over the surface of on, for grass, trees, rocks and rivets. texture: a painted surface from a preset, your own paint layers or both. " +
-        "rig: puts bones into a sculpted body so it bends like a real animal or person. act: makes a rigged or attached body walk, run, breathe, attack or roar with feet that stay on the ground. The reply says when each foot lands. motion: a ready motion on an object. follow: carry an object along a path, nose first. Its front, -Y, points ahead. " +
-        "attach: make a part follow another, like a hand on an arm, and set the joint it turns around. animate: give an object keyframes, replacing any it had. " +
+        "rig: puts bones into a sculpted body and computes automatic skin weights. weight_paint: locally add, subtract or set the influence of one named bone around position, with a radius and amount; the other influences are normalized and limited to four per vertex. act: makes a rigged or attached body walk, run, breathe, attack or roar with feet that stay on the ground. The reply says when each foot lands. motion: a ready motion on an object. follow: carry an object along a path, nose first. Its front, -Y, points ahead. " +
+        "attach: make a part follow another, like a hand on an arm, and set the joint it turns around. animate: replace an object’s complete keyframe track and set clip length or looping. keyframe: insert or replace one key at a time without deleting the other keys; each key supports move, turn, scale and easing. " +
         "car: makes a finished vehicle drivable, with a real spring and shock at every wheel. Give the body as object, wheels, and opens for a hood, doors or tailgate. Loose parts join the wheel or body they sit on by themselves. After it the user can press Drive in RuVoai and steer it. " +
         "drive: a test drive of that car as animation, with the wheels, springs, body roll, engine and suspension sound worked out for real. act picks the course. car and drive need RuVoai 1.0.9. " +
         "light: a lamp or spotlight. Give object to change an existing one. lighting: the sun, time of day, shadows and baseplate.",
@@ -148,6 +148,7 @@ const step = {
     to: str("For attach: the object to follow, or an empty string to let go."),
     joint: vec("For attach, animate, motion and follow: the point in the scene the part turns around, such as the shoulder for an arm. Measured in the normal pose."),
     bones: { type: "array", maxItems: 80, description: "For rig: the skeleton, each bone from the joint it turns at to its other end. Name them for what they are, such as Thigh back L, Shin back L, Foot back L, Neck, Head, Jaw, Tail 1. Or give to instead, for clothes and armor that move with a body that has bones.", items: { type: "object", required: ["name", "from", "to"], additionalProperties: false, properties: { name: str("Its name."), from: vec("The joint it turns at."), to: vec("Its other end."), parent: str("The bone it hangs from."), thickness: num("How thick the body is around it.") } } },
+    bone: str("For weight_paint: exact name of the bone whose influence is being painted."),
     act: { type: "string", enum: ["Walk", "Run", "Trot", "Idle", "Jump", "Fly", "Swim", "Attack", "Wave", "Roar", "bumps", "jump", "slalom", "circle", "launch"], description: "For act, the ones with a capital. For drive, the course: bumps, jump, slalom, circle or launch, which is full throttle and then hard braking." }, distance: num("For act: how far it goes, so the feet match the ground."), direction: vec("For act: which way, [0, -1, 0] by default."),
     light: { type: "string", enum: ["Point", "Spot"], description: "For light. Spots shine straight down until rotated." },
     brightness: num("For light: 0 to 100, usually 1 to 5."),
@@ -659,7 +660,7 @@ export const TOOLS = [
   {
     name: "rig",
     title: "Rig a character or creature",
-    description: "Create a real skeletal rig on an existing sculpted mesh. Supply named bones with parent links and joint-to-tip coordinates. RuVoai computes skin weights so the mesh deforms with the skeleton. Use get_scene first and keep the bone hierarchy anatomically connected.",
+    description: "Create a real skeletal rig on an existing sculpted mesh. Supply named bones with parent links and joint-to-tip coordinates. RuVoai computes automatic skin weights; refine them with the weight_paint build step using a bone name, local brush center, radius, amount and Add/Subtract/Set mode. Use get_scene first and keep the bone hierarchy anatomically connected.",
     inputSchema: { type: "object", required: ["object", "bones"], properties: { object: nameOf("Existing mesh object to rig."), bones: step.properties.bones }, additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
   },
@@ -673,7 +674,7 @@ export const TOOLS = [
   {
     name: "animate",
     title: "Animate an object",
-    description: "Create real object keyframes in the scene timeline. Key values are relative to the object's rest pose. Supports translation, rotation around its joint, scale, easing and looping. The animation is undoable as one operation.",
+    description: "Create or replace a complete object keyframe track in the scene timeline. Key values are relative to the object's rest pose and support translation, rotation around its joint, scale and easing. Use the keyframe build step to insert or replace one key without discarding the rest of the track. The animation is undoable as one operation.",
     inputSchema: { type: "object", required: ["object", "keys"], properties: { object: nameOf("Object to animate."), keys: step.properties.keys, looped: step.properties.looped, joint: step.properties.joint }, additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
   },
