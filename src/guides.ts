@@ -104,20 +104,23 @@ Build in passes: silhouette and proportions, facial planes, eye and mouth assemb
 1. Build the skeleton from the pelvis outward: root, pelvis, spine chain, chest, neck, head, clavicles, upper arms, forearms, hands, fingers, thighs, shins, feet and toes.
 2. Keep every child bone connected to its parent at the actual joint. Name bones consistently and use left/right suffixes.
 3. Place joints inside the mesh, not on its surface. The shoulder sits inside the shoulder mass; elbows and knees follow their hinge direction.
-4. Weight the mesh so nearby connected bones share influence smoothly. Keep unrelated limbs from pulling each other across the torso.
-5. Test a neutral pose first, then shoulder raise, elbow bend, wrist turn, hip flex, knee bend and ankle rotation. Inspect the silhouette and volume at each joint.
-6. Correct topology and weights where the mesh collapses, pinches or stretches. Do not hide bad deformation with oversized clothing.
-7. Keep clothing and accessories separate when they need independent weights or rigid attachment. Share the body rig where appropriate.
-8. Save a rest pose and test both mirrored and asymmetric poses before animation.`,
+4. Generate automatic weights, then inspect the influence distribution rather than assuming it is perfect. Each vertex can follow up to four bones and the weights must sum to 1.
+5. Refine problem areas with the weight_paint build step: choose the exact bone name, give a center in mesh-local coordinates, set a radius and amount, and use Add, Subtract or Set. Work in low-strength passes around shoulders, elbows, hips, knees and wrists.
+6. Keep unrelated limbs from pulling across the torso. Compare the left and right sides, and smooth transitions only where the anatomy is continuous.
+7. Test a neutral pose first, then shoulder raise, elbow bend, wrist turn, hip flex, knee bend and ankle rotation. Inspect the silhouette and volume at each joint.
+8. Correct topology and weights where the mesh collapses, pinches or stretches. Do not hide bad deformation with oversized clothing.
+9. Keep clothing and accessories separate when they need independent weights or rigid attachment. Share the body rig where appropriate.
+10. Save a rest pose and test both mirrored and asymmetric poses before animation.`,
   animation: `Animation and timeline workflow
-1. Start from a clean rest pose and decide the action's timing before adding keys. Use a consistent frame rate and keep the clip length deliberate.
-2. Block the major poses first: contact, passing, extreme and recovery. Use stepped or linear timing while the motion is being designed.
-3. Add secondary motion only after the main body reads clearly: head follow-through, hands, feet, cloth and accessories.
-4. Rotate limbs around real joints. Keep feet planted during contact and avoid sliding by matching root travel to stride length.
-5. Use ease-in/ease-out for natural acceleration. Reserve sharp cuts and holds for intentional beats.
-6. For loops, compare the first and last pose and velocity. Make the cycle close without a visible pop.
-7. Inspect from front, side and three-quarter views. Check ground contact, intersections, balance and silhouette.
-8. Add sound cues after timing is stable, then render a short preview and inspect the whole clip.`,
+1. Start from a clean rest pose and decide the action's timing before adding keys. The timeline runs at 60 frames per second; keep the clip length deliberate.
+2. Block the major poses first: contact, passing, extreme and recovery. Use Hold or Linear timing while the motion is being designed.
+3. Use animate when intentionally replacing an entire object's track. Use the keyframe build step to insert or replace a single key while preserving every other key already on that object.
+4. Add secondary motion only after the main body reads clearly: head follow-through, hands, feet, cloth and accessories.
+5. Rotate limbs around real joints. Keep feet planted during contact and avoid sliding by matching root travel to stride length.
+6. Use Sine, Quad, Cubic, Expo, Back, Bounce or Elastic easing with In, Out or InOut direction to shape acceleration. Treat these as per-segment interpolation controls, not editable Bezier handles.
+7. For loops, compare the first and last pose and velocity. Make the cycle close without a visible pop.
+8. Inspect from front, side and three-quarter views. Check ground contact, intersections, balance and silhouette.
+9. Add sound cues after timing is stable, then render a short preview and inspect the whole clip.`,
   uv: `UV mapping and texture workflow
 1. Apply or account for object scale before unwrapping. Keep the model's real proportions and avoid accidental non-uniform texture stretch.
 2. Put seams along hidden edges, underside boundaries, garment seams and natural material transitions. Avoid placing seams across the center of a face or other focal surface.
