@@ -67,9 +67,8 @@ r = await c.callTool({ name: "modifier_stack", arguments: { object: "Cube", acti
 assert.equal(r.content[0].text, 'modifier_stack:{"object":"Cube","action":"list"}');
 r = await c.callTool({ name: "sculpt_brush", arguments: { brush: "Draw", points: [[0,0,0]], radius: 0.2, strength: 0.5 } });
 r = await c.callTool({ name: "sculpt_brush", arguments: { brush: "Polish", points: [[0,0,0],[0.1,0,0]], radius: 0.3, strength: 0.7, symmetry: true } });
-for (const brush of ["ClayThumb","Blob","SlideRelax","Nudge"]) { r = await c.callTool({ name: "sculpt_brush", arguments: { brush, points: [[0,0,0],[0.1,0,0]], radius: 0.3, strength: 0.5 } }); assert.ok(!r.isError && r.content[0].text.includes(brush)); }
 assert.ok(r.content[0].text.startsWith("sculpt_brush:") && r.content[0].text.includes('"Polish"'));
-assert.ok(r.content[0].text.startsWith("sculpt_brush:"));
+for (const brush of ["ClayThumb","Blob","SlideRelax","Nudge"]) { r = await c.callTool({ name: "sculpt_brush", arguments: { brush, points: [[0,0,0],[0.1,0,0]], radius: 0.3, strength: 0.5 } }); assert.ok(!r.isError && r.content[0].text.includes(brush)); }
 r = await c.callTool({ name: "screenshot", arguments: {} });
 assert.equal(r.content[0].type, "image");
 await Promise.all(Array.from({ length: 20 }, async (_, i) => assert.equal((await c.callTool({ name: "get_scene", arguments: { i } })).content[0].text, `get_scene:{"i":${i}}`)));
