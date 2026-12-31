@@ -22,6 +22,8 @@ assert.ok(!toolNames.some((name) => name.startsWith("blender_")), "legacy Blende
 assert.ok(buildSchema.properties.steps.items.properties.bone);
 assert.equal(toolNames.length, 30, `expected exactly 30 staged tools, got ${toolNames.length}`);
 assert.equal(new Set(toolNames).size, toolNames.length, "tool names must be unique");
+assert.ok(listed.find(t => t.name === "sculpt_brush").inputSchema.properties.brush.enum.includes("ClayThumb"));
+assert.ok(listed.find(t => t.name === "sculpt_brush").inputSchema.properties.brush.enum.includes("SlideRelax"));
 for (const name of ["scenes","get_scene","how_to","proportions","blueprint","sculpt","rig","texture","animate","uv","act","motion","lighting","build","screenshot","look_around","script","check_model","add_reference","see_reference","undo","redo","sculpt_brush","inspect_mesh","geometry_graph","modifier_stack","snap_settings","capture_3d_views","effect","library"]) assert.ok(toolNames.includes(name), name);
 let r = await c.callTool({ name: "how_to", arguments: { topic: "vehicle" } });
 assert.ok(!r.isError && r.content[0].text.includes("wheelbase"));
@@ -65,6 +67,7 @@ r = await c.callTool({ name: "modifier_stack", arguments: { object: "Cube", acti
 assert.equal(r.content[0].text, 'modifier_stack:{"object":"Cube","action":"list"}');
 r = await c.callTool({ name: "sculpt_brush", arguments: { brush: "Draw", points: [[0,0,0]], radius: 0.2, strength: 0.5 } });
 r = await c.callTool({ name: "sculpt_brush", arguments: { brush: "Polish", points: [[0,0,0],[0.1,0,0]], radius: 0.3, strength: 0.7, symmetry: true } });
+for (const brush of ["ClayThumb","Blob","SlideRelax","Nudge"]) { r = await c.callTool({ name: "sculpt_brush", arguments: { brush, points: [[0,0,0],[0.1,0,0]], radius: 0.3, strength: 0.5 } }); assert.ok(!r.isError && r.content[0].text.includes(brush)); }
 assert.ok(r.content[0].text.startsWith("sculpt_brush:") && r.content[0].text.includes('"Polish"'));
 assert.ok(r.content[0].text.startsWith("sculpt_brush:"));
 r = await c.callTool({ name: "screenshot", arguments: {} });
