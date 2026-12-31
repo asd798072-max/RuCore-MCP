@@ -87,7 +87,7 @@ const step = {
         "attach: make a part follow another, like a hand on an arm, and set the joint it turns around. animate: replace an object’s complete keyframe track and set clip length or looping. keyframe: insert or replace one key at a time without deleting the other keys; each key supports move, turn, scale and easing. " +
         "car: makes a finished vehicle drivable, with a real spring and shock at every wheel. Give the body as object, wheels, and opens for a hood, doors or tailgate. Loose parts join the wheel or body they sit on by themselves. After it the user can press Drive in RuVoai and steer it. " +
         "drive: a test drive of that car as animation, with the wheels, springs, body roll, engine and suspension sound worked out for real. act picks the course. car and drive need RuVoai 1.0.9. " +
-        "light: a lamp or spotlight. Give object to change an existing one. lighting: the sun, time of day, shadows and baseplate.",
+        "edit: also sets PBR material color, metallic, roughness, emission and opacity on an object. texture: layered procedural surface textures and UV scale. light: a lamp or spotlight. Give object to change an existing one. lighting: the sun, time of day, shadows and baseplate. car and drive provide the supported vehicle physics workflow with springs, shocks, grip, suspension travel and repeatable test courses; particle effect layers also support gravity. This is not a general-purpose rigid-body or cloth solver.",
     },
     object: str("The object to act on, by name. Needed by every op that changes an existing object."),
     name: str("Name for the new object, or a new name when editing. Use paths like Car/Body/Hood to organize nested Roblox models."),
