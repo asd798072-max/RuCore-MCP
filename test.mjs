@@ -64,6 +64,8 @@ assert.ok(r.content[0].text.startsWith("geometry_graph:") && r.content[0].text.i
 r = await c.callTool({ name: "modifier_stack", arguments: { object: "Cube", action: "list" } });
 assert.equal(r.content[0].text, 'modifier_stack:{"object":"Cube","action":"list"}');
 r = await c.callTool({ name: "sculpt_brush", arguments: { brush: "Draw", points: [[0,0,0]], radius: 0.2, strength: 0.5 } });
+r = await c.callTool({ name: "sculpt_brush", arguments: { brush: "Polish", points: [[0,0,0],[0.1,0,0]], radius: 0.3, strength: 0.7, symmetry: true } });
+assert.ok(r.content[0].text.startsWith("sculpt_brush:") && r.content[0].text.includes('"Polish"'));
 assert.ok(r.content[0].text.startsWith("sculpt_brush:"));
 r = await c.callTool({ name: "screenshot", arguments: {} });
 assert.equal(r.content[0].type, "image");
