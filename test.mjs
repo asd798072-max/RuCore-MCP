@@ -17,14 +17,12 @@ const toolNames = listed.map((t) => t.name);
 const buildSchema = listed.find((t) => t.name === "build").inputSchema;
 assert.ok(buildSchema.properties.steps.items.properties.op.enum.includes("weight_paint"));
 assert.ok(buildSchema.properties.steps.items.properties.op.enum.includes("keyframe"));
-const pythonTool = listed.find((t) => t.name === "python");
-assert.ok(pythonTool, "Model with Python tool must be registered");
-assert.ok(pythonTool.inputSchema.anyOf?.some(x => x.required?.includes("code")), "Python requires a complete script or edit");
-assert.ok(pythonTool.inputSchema.anyOf?.some(x => x.required?.includes("edit")), "Python supports explicit script edits");
+assert.ok(!toolNames.includes("python"), "Python modeler must be removed");
+assert.ok(!toolNames.some((name) => name.startsWith("blender_")), "legacy Blender wrappers must be staged out");
 assert.ok(buildSchema.properties.steps.items.properties.bone);
-assert.ok(toolNames.length >= 300, `expected 300+ executable tools, got ${toolNames.length}`);
+assert.equal(toolNames.length, 30, `expected exactly 30 staged tools, got ${toolNames.length}`);
 assert.equal(new Set(toolNames).size, toolNames.length, "tool names must be unique");
-for (const name of ["get_scene","python","sculpt_brush","snap_settings","capture_3d_views","create_garment","repair_mesh","blender_mesh_bevel","blender_bmesh_bevel","blender_real_loft","blender_math_vector_add","inspect_mesh","geometry_graph","modifier_stack"]) assert.ok(toolNames.includes(name), name);
+for (const name of ["scenes","get_scene","how_to","proportions","blueprint","sculpt","rig","texture","animate","uv","act","motion","lighting","build","screenshot","look_around","script","check_model","add_reference","see_reference","undo","redo","sculpt_brush","inspect_mesh","geometry_graph","modifier_stack","snap_settings","capture_3d_views","effect","library"]) assert.ok(toolNames.includes(name), name);
 let r = await c.callTool({ name: "how_to", arguments: { topic: "vehicle" } });
 assert.ok(!r.isError && r.content[0].text.includes("wheelbase"));
 assert.ok((await c.callTool({ name: "how_to", arguments: { topic: "nope" } })).isError);
@@ -37,12 +35,6 @@ r = await c.callTool({ name: "scenes", arguments: { action: "list" } });
 assert.equal(r.content[0].text, 'scenes:{"action":"list"}');
 r = await c.callTool({ name: "sculpt", arguments: { shapes: [{ form: "Ball", how: "Add", at: [0, 0, 1], size: [2, 2, 2] }] } });
 assert.equal(r.content[0].text, 'sculpt:{"shapes":[{"form":"Ball","how":"Add","at":[0,0,1],"size":[2,2,2]}]}');
-r = await c.callTool({ name: "python", arguments: { code: "import bpy\nmesh=bpy.data.meshes.new('MCP Python Smoke')\nmesh.from_pydata([(0,0,0),(1,0,0),(0,1,0)], [], [(0,1,2)])\nobj=bpy.data.objects.new('MCP Python Smoke',mesh)\nbpy.context.collection.objects.link(obj)", look: false } });
-assert.deepEqual(JSON.parse(r.content[0].text.slice("python:".length)), { code: `import bpy
-mesh=bpy.data.meshes.new('MCP Python Smoke')
-mesh.from_pydata([(0,0,0),(1,0,0),(0,1,0)], [], [(0,1,2)])
-obj=bpy.data.objects.new('MCP Python Smoke',mesh)
-bpy.context.collection.objects.link(obj)`, look: false });
 r = await c.callTool({ name: "build", arguments: { steps: [{ op: "add" }] } });
 assert.equal(r.content[0].text, 'build:{"steps":[{"op":"add"}]}');
 r = await c.callTool({ name: "build", arguments: { steps: [{ op: "weight_paint", object: "Body", bone: "Arm.L", position: [0, 0, 0], radius: 0.5, amount: 0.6, action: "Add" }, { op: "keyframe", object: "Arm.L", keys: [{ time: 0.5, turn: [0, 30, 0] }] }] } });
@@ -60,18 +52,8 @@ for (const [name, args] of [
   r = await c.callTool({ name, arguments: args });
   assert.equal(r.content[0].text, name + ":" + JSON.stringify(args));
 }
-r = await c.callTool({ name: "blender_mesh_bevel", arguments: { arguments: { offset: 0.02, segments: 3 }, look: false } });
-assert.ok(r.content[0].text.startsWith("python:") && r.content[0].text.includes("bpy.ops.mesh.bevel"));
-r = await c.callTool({ name: "blender_bmesh_bevel", arguments: { arguments: { offset: 0.01 }, look: false } });
-assert.ok(r.content[0].text.startsWith("python:") && r.content[0].text.includes("bmesh.ops.bevel"));
-r = await c.callTool({ name: "blender_math_vector_add", arguments: { arguments: { a: [1,2,3], b: [4,5,6] } } });
-assert.ok(r.content[0].text.startsWith("python:") && r.content[0].text.includes("Vector"));
 r = await c.callTool({ name: "capture_3d_views", arguments: {} });
 assert.ok(r.content[0].text.startsWith("look_around:") && r.content[0].text.includes("front right") && r.content[0].text.includes("back left"));
-r = await c.callTool({ name: "create_garment", arguments: { kind: "shirt", height: 1.4, width: 0.8, depth: 0.35, color: "#667788" } });
-assert.ok(r.content[0].text.startsWith("python:") && r.content[0].text.includes("real.sheet") && r.content[0].text.includes("Pocket") && r.content[0].text.includes("Button Placket"));
-r = await c.callTool({ name: "repair_mesh", arguments: {} });
-assert.ok(r.content[0].text.startsWith("python:") && r.content[0].text.includes("remove_doubles"));
 r = await c.callTool({ name: "snap_settings", arguments: { enabled: true, vertices: true, step: 0.1 } });
 assert.equal(r.content[0].text, 'snap_settings:{"enabled":true,"vertices":true,"step":0.1}');
 r = await c.callTool({ name: "inspect_mesh", arguments: { object: "Cube" } });
