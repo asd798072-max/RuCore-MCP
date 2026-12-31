@@ -51,7 +51,7 @@ assert.ok(r.content[0].text.startsWith("python:") && r.content[0].text.includes(
 r = await c.callTool({ name: "capture_3d_views", arguments: {} });
 assert.ok(r.content[0].text.startsWith("look_around:") && r.content[0].text.includes("front right") && r.content[0].text.includes("back left"));
 r = await c.callTool({ name: "create_garment", arguments: { kind: "shirt", height: 1.4, width: 0.8, depth: 0.35, color: "#667788" } });
-assert.ok(r.content[0].text.startsWith("python:") && r.content[0].text.includes("real.sheet"));
+assert.ok(r.content[0].text.startsWith("python:") && r.content[0].text.includes("real.sheet") && r.content[0].text.includes("Pocket") && r.content[0].text.includes("Button Placket"));
 r = await c.callTool({ name: "repair_mesh", arguments: {} });
 assert.ok(r.content[0].text.startsWith("python:") && r.content[0].text.includes("remove_doubles"));
 r = await c.callTool({ name: "snap_settings", arguments: { enabled: true, vertices: true, step: 0.1 } });
