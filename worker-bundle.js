@@ -61,15 +61,6 @@ Build eyes as a complete anatomical assembly embedded in the head. Never represe
 7. Add a waterline and subtle tear meniscus only if the renderer can show it cleanly. Add lashes as fine tapered curves along the upper lid, sparse on the lower lid. Brows follow the brow bone with grouped hair direction.
 8. Test blinking and gaze by posing lids and eyeballs independently. Check the eye from front, side and three-quarter views; confirm both eyes share a believable focal target.
 9. Keep topology dense only where curvature needs it. Use smooth shading, clean loops around the lid opening and no intersecting eyelid surfaces. Inspect reflections under neutral studio lighting.`,
-  clothing: `Pattern-based 3D clothing workflow
-1. Start from the target character's actual measurements: shoulder width, chest, waist, hip, inseam, arm length and neck circumference. Add ease according to the intended fit; do not guess scale from a generic mannequin.
-2. Build the garment as pattern pieces, not a stack of primitives. Establish front and back panels, sleeves or leg panels, gussets where needed, and a clear opening/closure strategy.
-3. Keep seam allowances and seam placement consistent. Put seams at natural construction lines: shoulders, side seams, inseams, outseams, armholes, crotch and waist.
-4. Shape fabric with broad folds that follow gravity and tension. Keep folds subtle; avoid random ripples, intersections and paper-thin surfaces.
-5. Give hems, cuffs, waistbands, collars, plackets, pockets and drawstrings their own geometry when they need visible thickness or independent editing.
-6. Check the garment in front, side, back and three-quarter views. Inspect armhole clearance, crotch/hip clearance, hem length, collar contact and intersections with the body.
-7. Keep topology even around bends and openings. Add thickness only after the panel silhouette is correct; check normals, boundary edges and self-intersections.
-8. Treat procedural garment generation as a starting mesh. Test on the intended character, adjust dimensions and ease, then rig/weight the garment before expecting it to follow animation. Cloth simulation and automatic body fitting must not be claimed unless those systems are actually available.`,
   sculpt: `Professional sculpt workflow
 Use sculpting to establish form and anatomy, not to hide weak topology or proportions.
 1. Start with a clean, sufficiently subdivided base mesh. Save a duplicate before remeshing or destructive edits. Increase resolution only when the current surface cannot hold the feature you are sculpting.
@@ -154,14 +145,15 @@ Use the sculpt op for the body, not python: one sculpt of 40 to 90 shapes at det
 4. Colors with Paint shapes, then fur, scales or bumps.
 5. Large folds before small wrinkles. Wings: arm bones, long fingers, and a thin sheet between them that sags.
 6. Give it bones with rig, named for what they are, and use act for walking, running and breathing. Look at it from the side at several times.`,
-  clothing: `Clothing and wearable fabric meshes
-1. Measure the body first and build clothing over a separate body reference. Keep a small, even clearance so the garment does not intersect the body when posed.
-2. Start from large garment panels: torso shell, sleeves, legs, waistband, collar and hood. Use smooth sheet surfaces with real thickness, not flat planes or primitive stacks.
-3. Shape the silhouette before adding folds. Folds should follow gravity and tension: radiate from elbows, shoulders, waist, knees and gathered seams. Keep the amplitude subtle and vary the spacing.
-4. Add separate cuffs, collar bands, plackets, hems, pockets and closures. Give every panel a small seam allowance and visible but restrained stitching.
-5. Assign fabric by behavior: cotton is matte, denim has a firmer surface, wool is soft and rough, silk is smoother, and leather has a controlled sheen.
-6. Rig the body before final cloth fitting. Check shoulder, elbow, hip and knee bends from front, side and diagonal views. Repair intersections before adding microdetail.
-7. Use capture_3d_views and check_model after each major garment pass. Keep the garment editable as named panels until the fit is approved.`,
+  clothing: `Pattern-based 3D clothing workflow
+1. Start from the target character's actual measurements: shoulder width, chest, waist, hip, inseam, arm length and neck circumference. Add ease according to the intended fit; do not guess scale from a generic mannequin.
+2. Build the garment as pattern pieces, not a stack of primitives. Establish front and back panels, sleeves or leg panels, gussets where needed, and a clear opening/closure strategy.
+3. Keep seam allowances and seam placement consistent. Put seams at natural construction lines: shoulders, side seams, inseams, outseams, armholes, crotch and waist.
+4. Shape fabric with broad folds that follow gravity and tension. Keep folds subtle; avoid random ripples, intersections and paper-thin surfaces.
+5. Give hems, cuffs, waistbands, collars, plackets, pockets and drawstrings their own geometry when they need visible thickness or independent editing.
+6. Check the garment in front, side, back and three-quarter views. Inspect armhole clearance, crotch/hip clearance, hem length, collar contact and intersections with the body.
+7. Keep topology even around bends and openings. Add thickness only after the panel silhouette is correct; check normals, boundary edges and self-intersections.
+8. Treat procedural garment generation as a starting mesh. Test on the intended character, adjust dimensions and ease, then rig/weight the garment before expecting it to follow animation. Cloth simulation and automatic body fitting must not be claimed unless those systems are actually available.`,
   precision: `Precision placement, snapping and fit checks
 1. Read get_scene and confirm the object's real dimensions, origin and orientation before placing connected parts.
 2. Use snap_settings to enable a grid increment appropriate to the part scale. Use vertex snapping only when a specific vertex-to-vertex contact is intended.
