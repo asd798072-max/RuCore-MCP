@@ -11,9 +11,9 @@
 
 ## Modeling and inspection
 
-The tool catalog includes real Blender-compatible `bpy.ops` operators, BMesh operations, RuVoai geometry helpers, vector/matrix/quaternion calculations, a dedicated sculpt-brush stroke tool, garment-shell creation, conservative mesh repair, precision snap settings and an eight-angle model contact sheet.
+The active catalog stages 46 tools, including RuPython in a restricted in-app sandbox, procedural garment construction, animation/video workflows, vehicle export support, ten read-only inspection/capture tools, BMesh diagnostics, precision snap settings and isolated/eight-angle model captures. The broader source catalog also contains additional Blender-compatible operator and geometry-math wrappers that remain staged out until individually tested.
 
-The eight-angle capture includes front, back, right, left, front-right, front-left, back-right and back-left views. It renders from an off-screen scene copy and leaves the user's viewport in place.
+The eight-angle capture includes front, back, right, left, front-right, front-left, back-right and back-left views. It renders from an off-screen scene copy and leaves the user's viewport in place. `render_object` isolates a named object and hides the viewport grid/ground overlay; it currently returns a normal image rather than an alpha-transparent PNG. Read-only audits cover object dimensions, mesh statistics, PBR materials, animation channels, skeletons, UVs, cameras, vehicle assemblies and garments.
 
 ## Deploy
 
