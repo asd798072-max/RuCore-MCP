@@ -40,6 +40,9 @@ export default {
 export class Room extends DurableObject<Env> {
   private waiting = new Map<string, (r: Reply) => void>();
   private arrivals = new Set<() => void>();
+  // Serialize app work so bursts from MCP clients do not race the single editor.
+  private queue: Promise<void> = Promise.resolve();
+  private queued = 0;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -240,6 +243,14 @@ print("Editable procedural shell and detail parts; fit and intersections still n
     return this.ask("add_reference", { name: name.slice(0, 60) || "Reference" }, from, file);
   }
   private async ask(tool: string, args: unknown, from: string, file?: Uint8Array | string): Promise<Reply> {
+    if (this.queued >= 12) return { ok: false, text: "RuVoai is busy with other queued operations. Wait for the current operation to finish, then try again. No change was sent." };
+    this.queued++;
+    const run = this.queue.then(() => this.askNow(tool, args, from, file));
+    this.queue = run.then(() => undefined, () => undefined);
+    try { return await run; } finally { this.queued--; }
+  }
+
+  private async askNow(tool: string, args: unknown, from: string, file?: Uint8Array | string): Promise<Reply> {
     if (!this.app() && Date.now() - ((await this.ctx.storage.get<number>("left")) ?? 0) < RECENT) await new Promise<void>((done) => {
       const end = () => { clearTimeout(t); this.arrivals.delete(end); done(); };
       const t = setTimeout(end, BACK);
