@@ -85,7 +85,7 @@ for (const [name, args] of [
   assert.equal(r.content[0].text, name + ":" + JSON.stringify(args));
 }
 r = await c.callTool({ name: "capture_3d_views", arguments: {} });
-assert.ok(r.content[0].text.startsWith("look_around:") && r.content[0].text.includes("front right") && r.content[0].text.includes("back left"));
+assert.ok(r.content.some((item) => item.type === "text" && item.text.startsWith("look_around:") && item.text.includes("front right") && item.text.includes("back left")));
 r = await c.callTool({ name: "snap_settings", arguments: { enabled: true, vertices: true, step: 0.1 } });
 assert.equal(r.content[0].text, 'snap_settings:{"enabled":true,"vertices":true,"step":0.1}');
 r = await c.callTool({ name: "inspect_mesh", arguments: { object: "Cube" } });
