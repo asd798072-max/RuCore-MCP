@@ -1352,6 +1352,7 @@ print(_result)`;
     return this.ask("add_reference", { name: name.slice(0, 60) || "Reference" }, from, file);
   }
   async ask(tool, args, from, file) {
+    if (tool === "get_scene") return this.askNow(tool, args, from, file);
     if (this.queued >= 12) return { ok: false, text: "RuVoai is busy with other queued operations. Wait for the current operation to finish, then try again. No change was sent." };
     this.queued++;
     const run = this.queue.then(() => this.askNow(tool, args, from, file));
