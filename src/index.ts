@@ -53,7 +53,7 @@ function pythonReadCode(tool: string, args: any): string {
     default: throw new Error("Unknown read-only inspection tool.");
   }
 }
-\nexport default {
+export default {
   async fetch(req, env): Promise<Response> {
     const path = new URL(req.url).pathname;
     // Pasting this code into the dashboard leaves out its storage, and nothing works without it.
