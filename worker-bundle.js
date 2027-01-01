@@ -1074,6 +1074,9 @@ var Room = class extends DurableObject {
   }
   waiting = /* @__PURE__ */ new Map();
   arrivals = /* @__PURE__ */ new Set();
+  // Serialize app work so bursts from MCP clients do not race the single editor.
+  queue = Promise.resolve();
+  queued = 0;
   constructor(ctx, env) {
     super(ctx, env);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
@@ -1340,6 +1343,17 @@ print(_result)`;
     return this.ask("add_reference", { name: name.slice(0, 60) || "Reference" }, from, file);
   }
   async ask(tool, args, from, file) {
+    if (this.queued >= 12) return { ok: false, text: "RuVoai is busy with other queued operations. Wait for the current operation to finish, then try again. No change was sent." };
+    this.queued++;
+    const run = this.queue.then(() => this.askNow(tool, args, from, file));
+    this.queue = run.then(() => void 0, () => void 0);
+    try {
+      return await run;
+    } finally {
+      this.queued--;
+    }
+  }
+  async askNow(tool, args, from, file) {
     if (!this.app() && Date.now() - (await this.ctx.storage.get("left") ?? 0) < RECENT) await new Promise((done) => {
       const end = /* @__PURE__ */ __name(() => {
         clearTimeout(t);
