@@ -499,7 +499,7 @@ const GEOMETRY_MATH_TOOLS = [
 {name:"blender_math_geometry_vector_signed_angle",title:"Blender · Math Geometry Vector Signed Angle",description:"Signed angle between 2D directions. Runs a deterministic geometry calculation in RuVoai's mathutils environment. Pass inputs under arguments; the result is returned as text.",inputSchema:{type:"object",required:["arguments"],properties:{arguments:{type:"object",additionalProperties:true,description:"The input values required by this calculation."}},additionalProperties:false},annotations:{readOnlyHint:true,openWorldHint:false}},
 {name:"blender_math_geometry_curve_sample",title:"Blender · Math Geometry Curve Sample",description:"Sample evenly spaced points along a straight segment. Runs a deterministic geometry calculation in RuVoai's mathutils environment. Pass inputs under arguments; the result is returned as text.",inputSchema:{type:"object",required:["arguments"],properties:{arguments:{type:"object",additionalProperties:true,description:"The input values required by this calculation."}},additionalProperties:false},annotations:{readOnlyHint:true,openWorldHint:false}}
 ];
-const ENABLED_TOOL_NAMES = new Set(["scenes","get_scene","how_to","proportions","blueprint","sculpt","rig","texture","animate","uv","act","motion","lighting","build","screenshot","look_around","script","check_model","add_reference","see_reference","undo","redo","sculpt_brush","inspect_mesh","geometry_graph","modifier_stack","snap_settings","capture_3d_views","effect","library"]);
+const ENABLED_TOOL_NAMES = new Set(["scenes","get_scene","how_to","proportions","blueprint","sculpt","rig","texture","animate","uv","act","motion","lighting","build","screenshot","look_around","script","check_model","add_reference","see_reference","undo","redo","select_faces","sculpt_brush","inspect_mesh","geometry_graph","modifier_stack","snap_settings","capture_3d_views","effect","library"]);
 
 export const TOOLS = [
   {name:"send_to_imo",title:"Send model to Imno",description:"Send visible geometry, textures and clips once to the user-paired Imno inbox. Requires explicit in-app permission. Never request passwords or codes.",inputSchema:{type:"object",properties:{},additionalProperties:false},annotations:{readOnlyHint:false,openWorldHint:true}},
@@ -811,15 +811,15 @@ export const TOOLS = [
   {
     name: "undo",
     title: "Undo",
-    description: "Undo the last change in RuVoai. It may be one the user made, so only use it right after your own build.",
-    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    description: "Undo recent changes. Use steps=1 for one operation or a bounded batch up to 50. Only undo changes made by your current task unless the user explicitly asks otherwise.",
+    inputSchema: { type: "object", properties: { steps: { type: "integer", minimum: 1, maximum: 50, description: "Number of consecutive operations to undo; defaults to 1." } }, additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
   },
   {
     name: "redo",
     title: "Redo",
-    description: "Bring back what was just undone.",
-    inputSchema: none,
+    description: "Redo a bounded group of recently undone operations. steps defaults to 1 and may be at most 50.",
+    inputSchema: { type: "object", properties: { steps: { type: "integer", minimum: 1, maximum: 50, description: "Number of operations to redo; defaults to 1." } }, additionalProperties: false },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   },
 
@@ -827,6 +827,7 @@ export const TOOLS = [
   ...BMESH_OPERATOR_TOOLS,
   ...REAL_HELPER_TOOLS,
   ...GEOMETRY_MATH_TOOLS,
+  {name:"select_faces",title:"Mesh · Select exact faces",description:"Select specific faces by zero-based face ID on an editable mesh. This is exact index selection, not a direction/side filter. Call get_scene first to identify the object; call inspect_mesh when face counts are needed. The selection switches the app to Face Edit mode. IDs refer to the object's base mesh and can change after topology edits.",inputSchema:{type:"object",required:["object","indices"],properties:{object:str("Exact object name."),indices:{type:"array",minItems:1,maxItems:10000,items:{type:"integer",minimum:0},description:"Zero-based face IDs to select."}},additionalProperties:false},annotations:{readOnlyHint:false,destructiveHint:false,openWorldHint:false}},
   {name:"sculpt_brush",title:"Sculpt · Brush stroke",description:"Apply a continuous native sculpt stroke.",inputSchema:{type:"object",required:["brush","points","radius","strength"],properties:{object:nameOf("Target mesh; defaults to the active object."),brush:{type:"string",enum:["Draw","Sharp","Clay","ClayThumb","Layer","Inflate","Blob","Crease","Smooth","Polish","Elastic","SlideRelax","Flatten","Scrape","Pinch","Grab","Nudge","Mask"]},points:{type:"array",minItems:1,maxItems:64,items:vec("World-space brush sample [x,y,z].")},radius:num("Brush radius in scene units."),strength:num("Brush strength from 0 to 4."),invert:yes("Invert the brush direction."),symmetry:yes("Mirror the stroke across local X.")},additionalProperties:false},annotations:{readOnlyHint:false,destructiveHint:true,openWorldHint:false}},
   {name:"inspect_mesh",title:"Mesh Intelligence · Inspect topology",description:"Read-only diagnostics for the evaluated mesh of a named object. Reports topology counts, boundary and non-manifold edges, degenerate faces, invalid indices, UV mismatches, isolated vertices and non-finite coordinates. Does not modify geometry.",inputSchema:{type:"object",required:["object"],properties:{object:str("Exact object name to inspect.")},additionalProperties:false},annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:false}},
   {name:"geometry_graph",title:"Geometry Nodes · Evaluate graph",description:"Evaluate a validated procedural geometry graph against a named mesh object and apply the result as its new base mesh in one undoable operation. Graph nodes support Input, Transform, Subdivide, Smooth and Join. The source object is not changed unless evaluation succeeds.",inputSchema:{type:"object",required:["object","graph"],properties:{object:str("Exact source object name."),graph:{type:"object",required:["nodes","output"],additionalProperties:false,properties:{output:{type:"integer",minimum:0},nodes:{type:"array",minItems:1,maxItems:512,items:{type:"object",required:["id","op"],additionalProperties:false,properties:{id:{type:"integer",minimum:0},inputs:{type:"array",items:{type:"integer",minimum:0},maxItems:512},op:{description:"Input is the string \"Input\". Other operations use tagged objects such as {Transform:{translation:[0,0,0],rotation:[0,0,0],scale:[1,1,1]}}; supported tags are Transform, Subdivide, Smooth and Join.",oneOf:[{type:"string",enum:["Input"]},{type:"object",additionalProperties:true}]}}}}}}},additionalProperties:false},annotations:{readOnlyHint:false,destructiveHint:true,openWorldHint:false}},
