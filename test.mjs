@@ -20,7 +20,11 @@ assert.ok(buildSchema.properties.steps.items.properties.op.enum.includes("keyfra
 assert.ok(!toolNames.includes("python"), "Python modeler must be removed");
 assert.ok(!toolNames.some((name) => name.startsWith("blender_")), "legacy Blender wrappers must be staged out");
 assert.ok(buildSchema.properties.steps.items.properties.bone);
-assert.equal(toolNames.length, 30, `expected exactly 30 staged tools, got ${toolNames.length}`);
+assert.equal(toolNames.length, 33, `expected exactly 33 staged tools, got ${toolNames.length}`);
+assert.ok(toolNames.includes("select_faces"), "exact face-ID selection must be exposed");
+assert.ok(toolNames.includes("repair_mesh"), "conservative mesh repair must be exposed");
+assert.equal(listed.find(t => t.name === "undo").inputSchema.properties.steps.maximum, 50);
+assert.equal(listed.find(t => t.name === "redo").inputSchema.properties.steps.maximum, 50);
 assert.equal(new Set(toolNames).size, toolNames.length, "tool names must be unique");
 assert.ok(listed.find(t => t.name === "sculpt_brush").inputSchema.properties.brush.enum.includes("ClayThumb"));
 assert.ok(listed.find(t => t.name === "sculpt_brush").inputSchema.properties.brush.enum.includes("SlideRelax"));
