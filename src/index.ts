@@ -243,6 +243,8 @@ print("Editable procedural shell and detail parts; fit and intersections still n
     return this.ask("add_reference", { name: name.slice(0, 60) || "Reference" }, from, file);
   }
   private async ask(tool: string, args: unknown, from: string, file?: Uint8Array | string): Promise<Reply> {
+    // Scene reads do not mutate the editor and can answer concurrently without blocking builds.
+    if (tool === "get_scene") return this.askNow(tool, args, from, file);
     if (this.queued >= 12) return { ok: false, text: "RuVoai is busy with other queued operations. Wait for the current operation to finish, then try again. No change was sent." };
     this.queued++;
     const run = this.queue.then(() => this.askNow(tool, args, from, file));
