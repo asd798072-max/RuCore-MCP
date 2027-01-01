@@ -836,7 +836,21 @@ export const TOOLS = [
   {name:"capture_3d_views",title:"3D · Eight-angle contact sheet",description:"Render one contact sheet containing exactly eight views of the selected model: front, back, right, left, front-right, front-left, back-right and back-left. Uses the off-screen scene camera and does not move the user's viewport. Use it after each major modeling pass so the AI can inspect gaps, silhouette and intersections.",inputSchema:{type:"object",properties:{object:nameOf("Object to frame; defaults to the whole scene."),time:num("Animation/effect time in seconds.")},additionalProperties:false},annotations:{readOnlyHint:true,openWorldHint:false}},
   {name:"create_garment",title:"Clothing · Garment construction",description:"Create a procedural 3D garment from a shaped fabric shell plus separate construction details. Supports shirt, jacket, hoodie, pants and skirt, with sleeve length, collar, closure, pockets, fabric response, hems and controlled folds. This creates editable geometry; it is not a cloth-simulation or avatar-fitting solver. Give dimensions in scene units, then inspect all eight views and correct fit against the target character.",inputSchema:{type:"object",required:["kind","height","width","depth","color"],properties:{kind:{type:"string",enum:["shirt","jacket","hoodie","pants","skirt"]},name:str("Garment object name."),height:num("Garment height in scene units."),width:num("Garment width in scene units."),depth:num("Garment depth in scene units."),color:str("Fabric base color in hex."),fabric:{type:"string",enum:["cotton","denim","leather","wool","silk","synthetic"]},fit:{type:"string",enum:["loose","regular","fitted"]},sleeve_length:{type:"string",enum:["sleeveless","short","long"],description:"For tops; defaults to long."},collar:{type:"string",enum:["none","crew","stand","hood"],description:"Neck finish; hood is also available on hoodies."},closure:{type:"string",enum:["none","buttons","zipper"],description:"Front closure detail for shirts and jackets."},pockets:{type:"string",enum:["none","one","two"],description:"Add separate front patch pockets."},details:yes("Add separate hems, collar, placket and pocket details where applicable; defaults to true."),pleats:{type:"integer",description:"For skirts, 0 to 16 controlled vertical pleats."},folds:num("Fold amplitude; use subtle values from 0 to 0.04."),thickness:num("Fabric shell thickness in scene units.")},additionalProperties:false},annotations:{readOnlyHint:false,destructiveHint:true,openWorldHint:false}},
   {name:"repair_mesh",title:"Mesh · Repair topology",description:"Run a conservative repair pass on an editable mesh. Welds only vertices within a small tolerance, repairs edge T-junctions and seals hairline cracks. Reports boundary and non-manifold counts before and after. It does not invent large missing surfaces or cap intentional openings; inspect the result afterward.",inputSchema:{type:"object",required:["object"],properties:{object:nameOf("Exact object name."),tolerance:num("Weld tolerance in scene units; defaults to 0.00001. Keep it small to avoid merging separate details.")},additionalProperties:false},annotations:{readOnlyHint:false,destructiveHint:true,openWorldHint:false}},
-].filter((tool) => ENABLED_TOOL_NAMES.has(tool.name));
+].filter((tool) => ENABLED_TOOL_NAMES.has(tool.name))
+  .map((tool) => {
+    const readOnly = new Set([
+      "get_scene", "how_to", "proportions", "blueprint", "screenshot",
+      "look_around", "check_model", "see_reference", "library",
+      "inspect_mesh", "capture_3d_views",
+    ]).has(tool.name);
+    const group = readOnly ? "01 · قراءة" : "02 · كتابة وتعديل";
+    return { ...tool, title: `${group} | ${tool.title}` };
+  })
+  .sort((a, b) => {
+    const groupA = a.title.startsWith("01") ? 0 : 1;
+    const groupB = b.title.startsWith("01") ? 0 : 1;
+    return groupA - groupB || a.title.localeCompare(b.title);
+  });
 
 export const INSTRUCTIONS =
   "RuVoai is a 3D modeling app running on the user's computer. Z is up, the front faces -Y, and right is +X. The floor is at z = 0, and positions are object centers, so a 2-unit cube resting on the floor sits at z = 1. " +
