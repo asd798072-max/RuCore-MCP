@@ -21,8 +21,8 @@ For rotational parts, use a 2D radial profile around the local Z axis and lathe 
 Example:
 import real
 steel = real.mat('#59616b', .65, .28)
-ring = real.lathe('Bearing ring', [[.7,0],[1,0],[1,.12],[.82,.12],[.82,.28],[.7,.28]], steel, axis='Z')
-plate = real.loft('Mounting plate', [[[-1,-.5,0],[1,-.5,0],[1,.5,0],[-1,.5,0]]], steel)
+ring = real.lathe('Bearing ring', [[.7,0],[1,0],[1,.12],[.82,.12],[.82,.28],[.7,.28],[.7,0]], steel, (0,0,0), 'Z')
+plate = real.plate('Mounting plate', real.rect(2,1,.02), .04, 'Z', (0,0,0), steel)
 Keep concentric features on a shared axis, use small bevels only after dimensions are correct, and inspect front/side/top plus a close-up. For holes, prefer true Boolean cuts on closed manifold inputs, then inspect boundary and non-manifold edge counts. Keep parts separate when they need independent movement or materials; join only after the assembly is validated.`,
   vehicle: `Vehicles
 1. Proportions decide everything. Take length, width, height, wheelbase, track, tire size, overhangs, hood height, beltline and where the windshield starts from proportions, and write them as constants at the top. Place the wheels first and hang the body on them. The usual mistakes: hood too long, cabin too far back, wheels too small, body too high off the ground, windows too tall. Compare before detailing.
