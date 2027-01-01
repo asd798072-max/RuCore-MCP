@@ -17,10 +17,10 @@ const toolNames = listed.map((t) => t.name);
 const buildSchema = listed.find((t) => t.name === "build").inputSchema;
 assert.ok(buildSchema.properties.steps.items.properties.op.enum.includes("weight_paint"));
 assert.ok(buildSchema.properties.steps.items.properties.op.enum.includes("keyframe"));
-assert.ok(!toolNames.includes("python"), "Python modeler must be removed");
+assert.ok(toolNames.includes("python"), "RuPython modeler must be exposed");
 assert.ok(!toolNames.some((name) => name.startsWith("blender_")), "legacy Blender wrappers must be staged out");
 assert.ok(buildSchema.properties.steps.items.properties.bone);
-assert.equal(toolNames.length, 32, `expected exactly 32 staged tools, got ${toolNames.length}`);
+assert.equal(toolNames.length, 46, `expected exactly 46 staged tools, got ${toolNames.length}`);
 assert.ok(toolNames.includes("select_faces"), "exact face-ID selection must be exposed");
 assert.ok(toolNames.includes("repair_mesh"), "conservative mesh repair must be exposed");
 assert.equal(listed.find(t => t.name === "undo").inputSchema.properties.steps.maximum, 50);
@@ -28,7 +28,7 @@ assert.equal(listed.find(t => t.name === "redo").inputSchema.properties.steps.ma
 assert.equal(new Set(toolNames).size, toolNames.length, "tool names must be unique");
 assert.ok(listed.find(t => t.name === "sculpt_brush").inputSchema.properties.brush.enum.includes("ClayThumb"));
 assert.ok(listed.find(t => t.name === "sculpt_brush").inputSchema.properties.brush.enum.includes("SlideRelax"));
-for (const name of ["scenes","get_scene","how_to","proportions","blueprint","sculpt","rig","texture","animate","uv","act","motion","lighting","build","screenshot","look_around","script","check_model","add_reference","see_reference","undo","redo","sculpt_brush","inspect_mesh","geometry_graph","modifier_stack","snap_settings","capture_3d_views","effect","library"]) assert.ok(toolNames.includes(name), name);
+for (const name of ["scenes","get_scene","how_to","proportions","blueprint","sculpt","rig","texture","animate","uv","act","motion","lighting","build","screenshot","look_around","script","check_model","add_reference","see_reference","undo","redo","sculpt_brush","inspect_mesh","geometry_graph","modifier_stack","snap_settings","capture_3d_views","effect","library","python","create_garment","record_video","roblox_car","render_object","object_metrics","mesh_statistics","material_audit","animation_audit","rig_audit","uv_audit","camera_audit","vehicle_audit","garment_audit"]) assert.ok(toolNames.includes(name), name);
 let r = await c.callTool({ name: "how_to", arguments: { topic: "vehicle" } });
 assert.ok(!r.isError && r.content[0].text.includes("wheelbase"));
 assert.ok((await c.callTool({ name: "how_to", arguments: { topic: "nope" } })).isError);
@@ -36,13 +36,39 @@ for (const [topic, phrase] of [["rigging", "weight_paint"], ["animation", "keyfr
 r = await c.callTool({ name: "get_scene", arguments: {} });
 assert.ok(r.isError && r.content[0].text.includes("isn't connected"));
 
-const w = await app(key, (q, w) => w.send(JSON.stringify({ id: q.id, ok: true, text: `${q.tool}:${JSON.stringify(q.args)}`, image: q.tool === "screenshot" ? "AAAA" : null })));
+const w = await app(key, (q, w) => w.send(JSON.stringify({ id: q.id, ok: true, text: `${q.tool}:${JSON.stringify(q.args)}`, image: ["screenshot","look_around"].includes(q.tool) ? "AAAA" : null })));
 r = await c.callTool({ name: "scenes", arguments: { action: "list" } });
 assert.equal(r.content[0].text, 'scenes:{"action":"list"}');
 r = await c.callTool({ name: "sculpt", arguments: { shapes: [{ form: "Ball", how: "Add", at: [0, 0, 1], size: [2, 2, 2] }] } });
 assert.equal(r.content[0].text, 'sculpt:{"shapes":[{"form":"Ball","how":"Add","at":[0,0,1],"size":[2,2,2]}]}');
 r = await c.callTool({ name: "build", arguments: { steps: [{ op: "add" }] } });
 assert.equal(r.content[0].text, 'build:{"steps":[{"op":"add"}]}');
+
+r = await c.callTool({ name: "python", arguments: { code: "import bpy\\nprint('RuPython ready')", look: false } });
+assert.ok(r.content[0].text.startsWith("python:"), "Python requests must reach the app sandbox");
+for (const [name,args] of [
+  ["object_metrics",{object:"Car Body"}],
+  ["mesh_statistics",{object:"Car Body"}],
+  ["material_audit",{object:"Car Body"}],
+  ["animation_audit",{object:"Character"}],
+  ["rig_audit",{object:"Character"}],
+  ["uv_audit",{object:"Car Body"}],
+  ["camera_audit",{}],
+  ["vehicle_audit",{prefix:"Car"}],
+  ["garment_audit",{object:"Jacket"}],
+]) {
+  r = await c.callTool({ name, arguments: args });
+  assert.ok(r.content[0].text.startsWith("python:"), name + " must use the read-only Python inspection route");
+}
+r = await c.callTool({ name: "render_object", arguments: { object: "Car Body", views: ["front","back"] } });
+assert.equal(r.content[0].type, "image", "isolated object capture must return an image");
+r = await c.callTool({ name: "record_video", arguments: { length: 1, orbit: 180, sound: false } });
+assert.ok(r.content[0].text.startsWith("record_video:"), "video capture must reach the app");
+r = await c.callTool({ name: "create_garment", arguments: { kind: "jacket", height: 2, width: 1, depth: 0.5, color: "#59616d" } });
+assert.ok(r.content[0].text.startsWith("python:"), "garment construction must use RuPython");
+r = await c.callTool({ name: "roblox_car", arguments: {} });
+assert.ok(r.content[0].text.startsWith("roblox_car:"), "vehicle export helper must reach the app");
+
 r = await c.callTool({ name: "build", arguments: { steps: [{ op: "weight_paint", object: "Body", bone: "Arm.L", position: [0, 0, 0], radius: 0.5, amount: 0.6, action: "Add" }, { op: "keyframe", object: "Arm.L", keys: [{ time: 0.5, turn: [0, 30, 0] }] }] } });
 assert.ok(r.content[0].text.includes("weight_paint") && r.content[0].text.includes("keyframe"));
 for (const [name, args] of [
