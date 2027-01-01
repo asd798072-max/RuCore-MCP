@@ -15,6 +15,15 @@ s = real.on(body)                                           # make it after the 
 s.seam(...); s.panel(...); s.trim(...); s.bolts(...)
 Give every section the same number of points, and use 60 to 140 sections, closer together where the shape bends. Put two rows close together to make a crisp crease.`;
 var GUIDES = {
+  hard_surface_mechanical: `Hard-surface mechanical modeling
+Start with the envelope and functional clearances, not decoration. Establish a centerline, major dimensions, mounting planes and moving-part travel. Build the main housing as a clean loft or extruded profile; keep separate covers, brackets, rails, fasteners and service panels as distinct objects until fit is verified.
+For rotational parts, use a 2D radial profile around the local Z axis and lathe it through 360 degrees. The profile is a sequence of [radius, height] points; do not include duplicate points at the axis unless a closed cap is intended. For a flat outline, draw it in local XY and extrude along local Z. Object rotation changes the object's orientation in world space; it does not redefine the profile's local construction plane.
+Example:
+import real
+steel = real.mat('#59616b', .65, .28)
+ring = real.lathe('Bearing ring', [[.7,0],[1,0],[1,.12],[.82,.12],[.82,.28],[.7,.28]], steel, axis='Z')
+plate = real.loft('Mounting plate', [[[-1,-.5,0],[1,-.5,0],[1,.5,0],[-1,.5,0]]], steel)
+Keep concentric features on a shared axis, use small bevels only after dimensions are correct, and inspect front/side/top plus a close-up. For holes, prefer true Boolean cuts on closed manifold inputs, then inspect boundary and non-manifold edge counts. Keep parts separate when they need independent movement or materials; join only after the assembly is validated.`,
   vehicle: `Vehicles
 1. Proportions decide everything. Take length, width, height, wheelbase, track, tire size, overhangs, hood height, beltline and where the windshield starts from proportions, and write them as constants at the top. Place the wheels first and hang the body on them. The usual mistakes: hood too long, cabin too far back, wheels too small, body too high off the ground, windows too tall. Compare before detailing.
 2. Inside out. Ladder frame or floor pan with pressed ribs, axles or control arms, springs and dampers, drive shaft, exhaust with muffler. Engine: block, heads, covers, intake runners, headers, pulleys with a belt, hoses, radiator, fan, battery, tanks, washer bottle, cables. Cabin: floor, seats with separate bolsters and headrests, dash, vents, screen, wheel with spokes, console, belts, mirror.
