@@ -53,13 +53,15 @@ for (const [name,args] of [
   ["animation_audit",{object:"Character"}],
   ["rig_audit",{object:"Character"}],
   ["uv_audit",{object:"Car Body"}],
-  ["camera_audit",{}],
+  
   ["vehicle_audit",{prefix:"Car"}],
   ["garment_audit",{object:"Jacket"}],
 ]) {
   r = await c.callTool({ name, arguments: args });
   assert.ok(r.content[0].text.startsWith("python:"), name + " must use the read-only Python inspection route");
 }
+r = await c.callTool({ name: "camera_audit", arguments: {} });
+assert.ok(r.content[0].text.startsWith("scenes:"), "camera audit must read the native saved shot sequence");
 r = await c.callTool({ name: "render_object", arguments: { object: "Car Body", views: ["front","back"] } });
 assert.equal(r.content[0].type, "image", "isolated object capture must return an image");
 r = await c.callTool({ name: "record_video", arguments: { length: 1, orbit: 180, sound: false } });
