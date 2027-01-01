@@ -81,3 +81,5 @@ jobs:
       - name: Explain skipped deployment
         if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
         run: echo "Worker deployment skipped. Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in GitHub repository Settings > Secrets and variables > Actions."
+
+# Deployment can also be started manually with workflow_dispatch.
