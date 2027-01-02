@@ -241,7 +241,7 @@ Example — parametric ring of supports:
 let count = 16;
 for i in 0..count {
     let a = 2.0 * PI() * i / count;
-    step(#{ op: "add", shape: "Cylinder", name: `Support ${i}`, position: [4.0 * cos(a), 4.0 * sin(a), 1.0], size: [0.16, 0.16, 2.0] });
+    step(#{ op: "add", shape: "Cylinder", name: "Support " + i, position: [4.0 * cos(a), 4.0 * sin(a), 1.0], size: [0.16, 0.16, 2.0] });
 }
 
 Important: RuPy currently uses the native Rhai-based grammar described above. It is deliberately sandboxed and is not a drop-in Python interpreter. Use only documented language syntax and RuVoai build-step fields. Unsupported syntax returns an error without changing the scene.`,
