@@ -587,7 +587,7 @@ export const TOOLS = [
   },
   {
     name: "rupy",
-    title: "Model with RuPy",
+    title: "Model With RuPy",
     description:
       "Run RuPy, RuVoai's native Rust-powered procedural modeling language. RuPy runs inside the studio engine, not CPython, and does not depend on Android PythonService. It uses a compact, deterministic scripting syntax with variables, conditions, loops, functions, arrays, maps, math helpers and print. Use step(#{ op: \"mesh\", ... }) to send validated native geometry operations; each script is transactional and becomes one undoable scene change. It has no filesystem, network, shell or external package access. Prefer connected meshes, loft, sweep, lathe, sculpt and modifiers over piles of cubes. Use how_to with topic rupy for the language reference and examples. Maximum source size is 200,000 characters; execution is bounded by operation, memory and time limits.",
     inputSchema: { type: "object", required: ["code"], properties: { code: { ...str("RuPy source code."), minLength: 1, maxLength: 200000 }, look: yes("Set false to skip the picture and checks.") }, additionalProperties: false },
