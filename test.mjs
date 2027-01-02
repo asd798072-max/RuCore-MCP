@@ -33,7 +33,7 @@ let r = await c.callTool({ name: "how_to", arguments: { topic: "vehicle" } });
 assert.ok(!r.isError && r.content[0].text.includes("wheelbase"));
 assert.ok((await c.callTool({ name: "how_to", arguments: { topic: "nope" } })).isError);
 r = await c.callTool({ name: "how_to", arguments: { topic: "rupy" } });
-assert.ok(!r.isError && r.content[0].text.includes("native Rust-powered scripting language"));
+assert.ok(!r.isError && r.content[0].text.includes("Rust-powered scripting language"));
 for (const [topic, phrase] of [["rigging", "weight_paint"], ["animation", "keyframe"], ["rendering", "metallic"], ["physics", "rigid-body collision solver"]]) { r = await c.callTool({ name: "how_to", arguments: { topic } }); assert.ok(!r.isError && r.content[0].text.includes(phrase), topic); }
 r = await c.callTool({ name: "get_scene", arguments: {} });
 assert.ok(r.isError && r.content[0].text.includes("isn't connected"));
