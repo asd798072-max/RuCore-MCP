@@ -46,7 +46,7 @@ assert.equal(r.content[0].text, 'sculpt:{"shapes":[{"form":"Ball","how":"Add","a
 r = await c.callTool({ name: "build", arguments: { steps: [{ op: "add" }] } });
 assert.equal(r.content[0].text, 'build:{"steps":[{"op":"add"}]}');
 
-r = await c.callTool({ name: "rupy", arguments: { code: "print(\\"RuPy ready\\");", look: false } });
+r = await c.callTool({ name: "rupy", arguments: { code: 'print(\"RuPy ready\");', look: false } });
 assert.ok(r.content[0].text.startsWith("rupy:"), "RuPy requests must reach the app runtime");
 for (const [name,args] of [
   ["object_metrics",{object:"Car Body"}],
