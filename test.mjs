@@ -18,7 +18,6 @@ assert.ok(toolNames.includes("rupy"), "RuPy modeler must be exposed");
 assert.ok(!toolNames.includes("build"), "legacy Build tool must be hidden; RuPy is the sole modeling entry point");
 assert.ok(!toolNames.includes("script"), "legacy script tool must be hidden; RuPy is the sole scripting entry point");
 assert.ok(!toolNames.some((name) => name.startsWith("blender_")), "legacy Blender wrappers must be staged out");
-assert.ok(buildSchema.properties.steps.items.properties.bone);
 assert.equal(toolNames.length, 44, `expected exactly 44 staged tools after consolidating Build into RuPy, got ${toolNames.length}`);
 assert.ok(toolNames.includes("select_faces"), "exact face-ID selection must be exposed");
 assert.ok(toolNames.includes("repair_mesh"), "conservative mesh repair must be exposed");
