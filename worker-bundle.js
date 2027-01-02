@@ -214,7 +214,39 @@ Seat 0.45 high, table 0.75, worktop 0.9, wardrobe 2.0 to 2.3, bed 0.5, sofa 0.85
 3. Rocks: sculpt with cuts by turned boxes for flat faces, then bumps. Group a big one, some middle ones and many small ones, partly buried.
 4. Use scatter for grass, stones and flowers, with sizes from 0.6 to 1.4, denser near trees and water.
 5. Water is a flat glossy sheet slightly below the shore, with foam and wet darker ground at its edge.
-6. Set lighting to a low sun, such as 17.0, so shapes show.`
+6. Set lighting to a low sun, such as 17.0, so shapes show.`,
+  rupy: `RuPy \u2014 the native procedural language for RuVoai
+RuPy is the studio's own Rust-powered scripting language. It is not CPython and does not import Python packages. It runs inside RuVoai's geometry engine and can only change the open scene through validated build steps. It has no filesystem, network, shell or external-process access.
+
+Core syntax:
+let radius = 2.0;
+let parts = [];
+for i in 0..24 {
+    let angle = rad(i * 15.0);
+    let x = cos(angle) * radius;
+    let y = sin(angle) * radius;
+    step(#{ op: "add", shape: "Cylinder", name: "Ring part", position: [x, y, 0.0], size: [0.18, 0.18, 0.6] });
+}
+print("Created a procedural ring.");
+
+Language features: let variables, if/else, while, loop, for ranges, fn functions, arrays, maps, push, len, math functions, rad/deg, lerp, deterministic rand and seed, print, and scene data. Map literals use #{}; arrays use []; ranges use 0..count. Use decimal values when fractional math is needed.
+
+Modeling workflow:
+1. Read get_scene and the relevant modeling guide before editing.
+2. Build primary forms with connected mesh, loft, sweep, lathe or sculpt steps.
+3. Use loops and helper functions for repeated details; combine repeated geometry where possible.
+4. Apply PBR materials, bevels and modifiers only after dimensions and topology are sound.
+5. Inspect with look_around, inspect_mesh and check_model; fix gaps, intersections, flipped faces and non-manifold edges.
+6. A script is atomic: if any step fails, no partial scene changes are committed. The result is one undoable operation.
+
+Example \u2014 parametric ring of supports:
+let count = 16;
+for i in 0..count {
+    let a = 2.0 * PI() * i / count;
+    step(#{ op: "add", shape: "Cylinder", name: "Support " + i, position: [4.0 * cos(a), 4.0 * sin(a), 1.0], size: [0.16, 0.16, 2.0] });
+}
+
+Important: RuPy currently uses the native Rhai-based grammar described above. It is deliberately sandboxed and is not a drop-in Python interpreter. Use only documented language syntax and RuVoai build-step fields. Unsupported syntax returns an error without changing the scene.`
 };
 
 // src/index.ts
